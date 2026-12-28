@@ -261,6 +261,9 @@ header #cologo .cn2{color:#ffd9d6}
 #nav .ng{position:relative}
 #nav .nm{display:none;position:absolute;top:100%;right:0;min-width:250px;max-width:calc(100vw - 16px);max-height:70vh;overflow-y:auto;flex-direction:column;gap:8px;padding:12px;margin-top:8px;background:var(--card);border:1px solid var(--bd);border-radius:16px;box-shadow:0 14px 30px rgba(20,21,94,.3)}
 #nav .ng.open .nm{display:flex}
+#nav .ng.open{z-index:60}
+#nav .nm{z-index:60}
+@media(max-width:800px){#nav .ng,#nav .ng.open{position:static}#nav .nm{left:12px;right:12px;min-width:0;max-width:none;max-height:60vh;box-sizing:border-box}}
 #nav .nm button{width:100%;justify-content:flex-start;flex:0 0 auto}
 @media print{#nav{display:none!important}}
 </style>
@@ -368,8 +371,9 @@ function navR(t){const btn=([k,n])=>`<button class="${k==t?'on':''}" onclick="go
  $('#nav').innerHTML=btn(TABS[0])+NAVG.map(([g,i,ks])=>`<div class="ng"><button class="${ks.includes(t)?'on':''}" aria-haspopup="true" aria-expanded="false" onclick="navO(this)"><span class="ni">${i}</span>${g} ▾</button><div class="nm">${ks.map(k=>btn(TABS.find(x=>x[0]==k))).join('')}</div></div>`).join('')}
 function navX(){document.querySelectorAll('.ng.open').forEach(d=>{d.classList.remove('open');d.firstElementChild.setAttribute('aria-expanded','false')})}
 function navO(b){const d=b.parentNode,o=d.classList.contains('open');navX();if(o)return;d.classList.add('open');b.setAttribute('aria-expanded','true');
- const m=d.lastElementChild;m.style.transform='';const r=m.getBoundingClientRect(),w=document.documentElement.clientWidth,x=r.left<8?8-r.left:r.right>w-8?w-8-r.right:0;m.style.transform=`translateX(${x}px)`}
+ const m=d.lastElementChild;m.style.transform='';m.style.top='';if(matchMedia('(max-width:800px)').matches){m.style.top=(d.offsetTop+d.offsetHeight)+'px';return}const r=m.getBoundingClientRect(),w=document.documentElement.clientWidth,x=r.left<8?8-r.left:r.right>w-8?w-8-r.right:0;m.style.transform=`translateX(${x}px)`}
 document.addEventListener('click',e=>{if(!e.target.closest('.ng'))navX()});
+window.addEventListener('orientationchange',navX);
 document.addEventListener('keydown',e=>{if(e.key=='Escape')navX()});
 function go(t){if(t!='inv'){editId=null;ed=null}tab=t;navR(t);$('#tools').innerHTML=SAVEBTNS+BCBTN;bkStatus();
  $('#co').value=db.co;$('#ow').value=db.owner;({dash,inv,ei:eiV,cust:()=>parties('cust'),sup:()=>parties('sup'),exp,stm:stmView,trs:trsV,stk,wk,att:attV,pr:prV,wm:wmV,emr:emrV,car:carV,frm:frV,imp:impV,pay:payV,mc:mcV,qt:qtV,reg:regV,ct:ctV,all:allV,shp:shpV,tch:tchV,aud:audV})[t]()}
