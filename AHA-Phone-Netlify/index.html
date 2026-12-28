@@ -2009,5 +2009,44 @@ function tick(){try{c=c||new (window.AudioContext||window.webkitAudioContext)();
 document.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest('button,select,summary,[onclick],input[type=button],input[type=submit],input[type=file],input[type=checkbox],input[type=radio]');if(x&&!x.disabled&&e.isTrusted)tick()},true);
 })();
 </script>
+<script>
+(function(){
+TABS.push(['vis','زيارات العملاء']);ICO.vis='📍';NAVG.find(g=>g[0]=='المبيعات')[2].splice(1,0,'vis');
+const dd=document.getElementById('dd');if(dd)dd.add(new Option('📍 زيارات العملاء','vis'));
+const F=[['name','اسم الشركة'],['phone','رقم التليفون'],['wa','رقم الواتساب'],['rep','الشخص المسئول'],['addr','العنوان']];
+const link=u=>/^https?:\/\//i.test(u||'')?`<a href="${esc(u)}" target="_blank" rel="noopener">📍 فتح الموقع</a>`:esc(u||'');
+const find=(n,p)=>db.cust.find(x=>nzs(x.name)==nzs(n))||(dg(p)&&db.cust.find(x=>dg(x.phone)==dg(p)));
+function view(){db.vis=db.vis||[];
+$('#app').innerHTML=`<div class="card"><h3>📍 تسجيل زيارة عميل</h3><div class="row">
+<label>تاريخ الزيارة<input type="date" id="v_d" value="${today()}"></label>
+${F.map(([k,t])=>`<label>${t}<input id="v_${k}" ${k=='name'?'list="v_list"':''} ${k=='phone'||k=='wa'?'inputmode="tel"':''}></label>`).join('')}
+<label>ملاحظات الزيارة<input id="v_note"></label></div>
+<datalist id="v_list">${db.cust.map(c=>`<option value="${esc(c.name)}">`).join('')}</datalist>
+<div style="border:2px dashed #999;border-radius:10px;padding:12px;margin:10px 0"><b>لوكيشن العميل</b><div class="row">
+<button type="button" class="g" id="v_gps">📍 تحميل اللوكيشن الحالي</button>
+<label style="flex:1">رابط الموقع<input id="v_loc" dir="ltr" placeholder="أو الصق رابط خرائط جوجل هنا"></label></div></div>
+<button class="b" id="v_save">حفظ الزيارة</button></div>
+<div class="card"><h3>سجل الزيارات (${db.vis.length})</h3><div style="overflow-x:auto"><table><tr><th>التاريخ</th>${F.map(f=>`<th>${f[1]}</th>`).join('')}<th>اللوكيشن</th><th>ملاحظات</th><th></th></tr>
+${db.vis.slice().reverse().map(v=>`<tr><td>${esc(v.d)}</td>${F.map(f=>`<td>${esc(v[f[0]])}</td>`).join('')}<td>${link(v.loc)}</td><td>${esc(v.note)}</td><td><button class="g" data-del="${v.id}">حذف</button></td></tr>`).join('')||'<tr><td colspan="9">لا توجد زيارات بعد. سجل أول زيارة من النموذج بالأعلى.</td></tr>'}</table></div></div>`;
+const V=k=>$('#v_'+k);
+V('name').onchange=()=>{const c=find(V('name').value,'');if(!c)return;F.slice(1).forEach(([k])=>{if(!V(k).value)V(k).value=c[k]||''});if(!V('loc').value)V('loc').value=c.loc||'';toast('العميل مسجل سابقاً')};
+V('gps').onclick=()=>{if(!navigator.geolocation)return toast('تحديد الموقع غير متاح، الصق رابط الخريطة');toast('جاري تحديد الموقع...');
+ navigator.geolocation.getCurrentPosition(p=>{V('loc').value='https://maps.google.com/?q='+p.coords.latitude.toFixed(6)+','+p.coords.longitude.toFixed(6);toast('✅ تم تحميل اللوكيشن')},
+ ()=>toast('تعذر تحديد الموقع. فعّل الـ GPS واسمح للبرنامج، أو الصق رابط الخريطة'),{enableHighAccuracy:true,timeout:15000})};
+V('save').onclick=()=>{const v={id:uid(),d:V('d').value||today(),note:V('note').value.trim(),loc:V('loc').value.trim()};F.forEach(([k])=>v[k]=V(k).value.trim());
+ if(!v.name)return toast('اكتب اسم الشركة');
+ let c=find(v.name,v.phone),m;
+ if(c){const add=[...F.slice(1),['loc','اللوكيشن']].filter(([k])=>v[k]&&!c[k]);add.forEach(([k])=>c[k]=v[k]);
+  m='⚠️ العميل مسجل سابقاً: '+c.name+(add.length?'\nتم استكمال: '+add.map(a=>a[1]).join('، '):'\nلا توجد بيانات ناقصة لإضافتها');
+  [...F,['loc']].forEach(([k])=>v[k]=v[k]||c[k]||'')}
+ else{c={id:uid(),name:v.name,phone:v.phone,wa:v.wa,rep:v.rep,addr:v.addr,loc:v.loc,em:'',country:''};db.cust.push(c);m='✅ عميل جديد: تمت إضافته إلى قائمة العملاء'}
+ v.cid=c.id;db.vis.push(v);save();view();alert(m+'\nتم حفظ الزيارة.')};
+$('#app').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(confirm('حذف الزيارة؟')){db.vis=db.vis.filter(x=>x.id!=b.dataset.del);save();view()}});
+}
+const _go=go;go=function(t){if(t!='vis')return _go(t);_go('cust');tab='vis';navR('vis');if(dd)dd.value='vis';view()};
+const _s=allSheets;allSheets=function(){const S=_s();S.vis=[{n:'زيارات العملاء',rows:[['التاريخ',...F.map(f=>f[1]),'اللوكيشن','ملاحظات'],...(db.vis||[]).map(v=>[v.d,...F.map(f=>v[f[0]]),v.loc,v.note])]}];return S};
+navR(tab);
+})();
+</script>
 </body>
 </html>
