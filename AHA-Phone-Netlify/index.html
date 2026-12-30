@@ -2048,5 +2048,85 @@ const _s=allSheets;allSheets=function(){const S=_s();S.vis=[{n:'زيارات ا�
 navR(tab);
 })();
 </script>
+<script>
+/* ---------- عدادات الرسائل الجماعية ---------- */
+(()=>{
+const ST={'':'لم تُرسل بعد',sent:'أُرسلت (بانتظار التأكيد)',got:'استلم',read:'قرأ',fail:'لم يستلم',none:'لا يوجد رقم / بريد'};
+const CH={wa:'واتساب',sms:'رسالة نصية SMS',mail:'بريد إلكتروني',other:'وسيلة أخرى'};
+const AUD={cs:'العملاء والموردين',emp:'الموظفين',form:'نماذج الموظفين'};
+const cur={},flt={};
+const list=()=>db.camp||(db.camp=[]);
+const emps=()=>wmSel().map(w=>({key:'wl:'+w.id,name:w.name,type:'موظف',num:wmNum(w),em:(w.em||'').trim()}));
+const custs=()=>allSel().map(r=>({key:r.key,name:r.p.name,type:r.type,num:allNum(r.p),em:(r.p.em||'').trim()}));
+/* حملة واحدة لكل نص رسالة في نفس اليوم */
+function camp(aud,text,title,people){
+  let c=list().find(x=>x.aud==aud&&x.text==text&&x.d==today());
+  if(!c){c={id:uid(),d:today(),t:new Date().toISOString(),aud,text,title:title||text.replace(/\s+/g,' ').slice(0,50),r:[]};list().push(c);if(list().length>200)list().shift()}
+  people.forEach(p=>{if(!c.r.some(x=>x.key==p.key))c.r.push({...p,s:'',ch:''})});
+  cur[aud]=c.id;return c}
+/* من أُرسل إليه ولم يُؤكَّد بعد. لا نغيّر حالة من تم تأكيده */
+function mark(c,match,ch){c.r.forEach(x=>{if(!match(x))return;x.ch=ch;x.at=new Date().toISOString();if(x.s!='got'&&x.s!='read')x.s='sent'})}
+function noAddr(c,field){c.r.forEach(x=>{if(!x[field]&&(x.s==''||x.s=='none'))x.s='none';else if(x[field]&&x.s=='none')x.s=''})}
+function bulk(aud,people,text,ch){
+  const f=ch=='mail'?'em':'num';if(!people.some(p=>p[f]))return false;
+  const c=camp(aud,text,'',people);noAddr(c,f);const keys=new Set(people.map(p=>p.key));
+  mark(c,x=>keys.has(x.key)&&x[f],ch);return true}
+function one(aud,people,text,qi){
+  const L=[],seen=new Set();people.forEach(p=>{if(p.num&&!seen.has(p.num)){seen.add(p.num);L.push(p)}});
+  if(!L.length)return false;const t=L[qi>=L.length?0:qi];
+  const c=camp(aud,text,'',people);noAddr(c,'num');mark(c,x=>x.num==t.num,'wa');return true}
+function after(){save();draw()}
+function hook(name,before){const o=window[name];window[name]=function(...a){const did=before();const r=o.apply(this,a);if(did)after();return r}}
+hook('wmWa',()=>one('emp',emps(),(db.wmsg||'').trim(),wmQi));
+hook('wmSms',()=>bulk('emp',emps(),(db.wmsg||'').trim(),'sms'));
+hook('wmMail',()=>bulk('emp',emps(),(db.wmsg||'').trim(),'mail'));
+hook('allWa',()=>one('cs',custs(),(db.bmsg||'').trim(),allQi));
+hook('allSms',()=>bulk('cs',custs(),(db.bmsg||'').trim(),'sms'));
+hook('allMail',()=>bulk('cs',custs(),(db.bmsg||'').trim(),'mail'));
+/* الإرسال المتتابع لنماذج الشركة */
+const go0=window.frGo,bulk0=window.frBulk;let inBulk=false;
+window.frGo=function(w,k){const ok=go0(w,k);if(inBulk){const F=frCur(),ch=k||w.sm||'wa';
+  const all=db.wl.map(e=>({key:'wl:'+e.id,name:e.name,type:'موظف',num:wmNum(e),em:(e.em||'').trim()}));
+  const c=camp('form','نموذج:'+F.name,F.name,all),x=c.r.find(x=>x.key=='wl:'+w.id);
+  if(ok)mark(c,y=>y===x,ch=='em'?'mail':ch);else x.s='none';after()}return ok};
+window.frBulk=function(){inBulk=true;try{bulk0()}finally{inBulk=false}};
+
+window.cmpOther=aud=>{const people=aud=='cs'?custs():emps();if(!people.length)return toast('لا يوجد محددون');
+  const n=prompt('ما وسيلة الإرسال التي استخدمتها؟ (مثال: قائمة بث واتساب، تليجرام)','قائمة بث واتساب');if(!n)return;
+  const c=camp(aud,((aud=='cs'?db.bmsg:db.wmsg)||'').trim(),'',people),keys=new Set(people.map(p=>p.key));
+  mark(c,x=>keys.has(x.key),n.trim());after()};
+
+const find=id=>list().find(c=>c.id==id);
+window.cmpPick=(aud,id)=>{cur[aud]=id;draw()};
+window.cmpFlt=(aud,v)=>{flt[aud]=v;draw()};
+window.cmpSet=(id,i,v)=>{find(id).r[i].s=v;after()};
+window.cmpAll=(id,v)=>{const c=find(id),L=c.r.filter(x=>x.s=='sent'||(v=='read'&&x.s=='got'));
+  if(!L.length)return toast('لا يوجد من ينتظر التأكيد');
+  if(!confirm('تغيير حالة '+L.length+' إلى «'+ST[v]+'»؟'))return;L.forEach(x=>x.s=v);after()};
+window.cmpDel=id=>{if(!confirm('حذف عدادات هذه الرسالة؟'))return;db.camp=list().filter(c=>c.id!=id);after()};
+window.cmpCsv=id=>{const c=find(id),q=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};
+  dl('عداد_الرسائل_'+c.d+'.csv','\ufeff'+[['الاسم','النوع','الرقم','البريد','الوسيلة','الحالة'],...c.r.map(x=>[x.name,x.type,x.num,x.em,CH[x.ch]||x.ch,ST[x.s]])].map(r=>r.map(q).join(',')).join('\r\n'),'text/csv;charset=utf-8')};
+
+const counts=c=>{const n=s=>c.r.filter(x=>s.includes(x.s)).length;
+  return{all:c.r.length,out:n(['sent','got','read','fail']),got:n(['got','read']),read:n(['read']),wait:n(['sent']),no:n(['fail','none',''])}};
+const box=(label,v,color)=>`<div style="border:1px solid var(--bd);border-top:4px solid ${color};border-radius:10px;padding:8px;text-align:center"><div style="font-size:26px;font-weight:700">${v}</div><div style="font-size:13px">${label}</div></div>`;
+function html(aud){
+  const L=list().filter(c=>c.aud==aud).slice().reverse();
+  const head=`<h3>📊 عدادات الرسائل — ${AUD[aud]}</h3>`;
+  const other=aud=='form'?'':`<button class="g" onclick="cmpOther('${aud}')">➕ تسجيل إرسال بوسيلة أخرى للمحددين</button>`;
+  if(!L.length)return head+`<p>لم يتم إرسال أي رسالة بعد. ستظهر العدادات بعد أول إرسال.</p>${other}`;
+  const c=L.find(x=>x.id==cur[aud])||L[0],n=counts(c),f=flt[aud]??'all';
+  const show=c.r.map((x,i)=>[x,i]).filter(([x])=>f=='all'||(f=='got'?['got','read'].includes(x.s):f=='no'?['fail','none',''].includes(x.s):x.s==f));
+  return head+`<div class="row"><label>الرسالة<select onchange="cmpPick('${aud}',this.value)">${L.map(x=>`<option value="${x.id}" ${x.id==c.id?'selected':''}>${x.d} — ${esc(x.title)}</option>`).join('')}</select></label>${other}</div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:8px;margin:10px 0">${box('إجمالي الأشخاص',n.all,'#5b6590')}${box('أُرسلت إليهم',n.out,'#1d5fb4')}${box('استلموا',n.got,'#1f8f4e')}${box('قرأوا',n.read,'#0b8fb8')}${box('بانتظار التأكيد',n.wait,'#c98a00')}${box('لم يستلموا',n.no,'#b3261e')}</div>
+  <p style="font-size:12px;color:var(--mut)">«استلموا» تشمل من قرأ. «لم يستلموا» تشمل من فشل الإرسال إليه ومن ليس له رقم أو بريد ومن لم تُرسل له بعد. حالة «استلم» و«قرأ» تسجلها أنت من القائمة.</p>
+  <div class="row"><label>عرض<select onchange="cmpFlt('${aud}',this.value)">${[['all','الكل'],['got','استلموا'],['read','قرأوا'],['sent','بانتظار التأكيد'],['no','لم يستلموا']].map(([v,t])=>`<option value="${v}" ${v==f?'selected':''}>${t}</option>`).join('')}</select></label><button class="g" onclick="cmpAll('${c.id}','got')">✓✓ تأكيد استلام المنتظرين</button><button class="g" onclick="cmpAll('${c.id}','read')">👁 تأكيد قراءة الكل</button><button class="g" onclick="cmpCsv('${c.id}')">⬇ تصدير Excel (CSV)</button><button class="g" onclick="cmpDel('${c.id}')">🗑 حذف</button></div>
+  <div class="tw"><table><tr><th>الاسم</th><th>النوع</th><th>الوسيلة</th><th>الحالة</th></tr>${show.map(([x,i])=>`<tr><td>${esc(x.name)}</td><td>${x.type}</td><td>${esc(CH[x.ch]||x.ch||'—')}</td><td><select onchange="cmpSet('${c.id}',${i},this.value)">${Object.entries(ST).map(([v,t])=>`<option value="${v}" ${v==x.s?'selected':''}>${t}</option>`).join('')}</select></td></tr>`).join('')}</table></div>`}
+function put(aud){let e=document.getElementById('cmp_'+aud);
+  if(!e){e=document.createElement('div');e.className='card';e.id='cmp_'+aud;document.getElementById('app').appendChild(e)}e.innerHTML=html(aud)}
+function draw(){if(document.getElementById('bm'))put('cs');if(document.getElementById('wm_t')){put('emp');if(list().some(c=>c.aud=='form'))put('form')}}
+['allV','wmV'].forEach(n=>{const o=window[n];window[n]=function(...a){const r=o.apply(this,a);draw();return r}});
+})();
+</script>
 </body>
 </html>
