@@ -2055,6 +2055,11 @@ const ST={'':'لم تُرسل بعد',sent:'أُرسلت (بانتظار الت�
 const CH={wa:'واتساب',sms:'رسالة نصية SMS',mail:'بريد إلكتروني',other:'وسيلة أخرى'};
 const AUD={cs:'العملاء والموردين',emp:'الموظفين',form:'نماذج الموظفين'};
 const cur={},flt={};
+const sender=()=>db.sender??'+201031130185';
+window.cmpSender=v=>{db.sender=v.trim();save();draw()};
+function sim(){const a=document.querySelector('#app>.card');if(!a||!document.querySelector('#bm,#wm_t'))return;
+  let e=document.getElementById('sim');if(!e){e=document.createElement('div');e.id='sim';e.style.marginTop='10px';a.appendChild(e)}
+  e.innerHTML=`<label>📶 رقم الشريحة المُرسِلة<input dir="ltr" value="${esc(sender())}" onchange="cmpSender(this.value)"></label><p style="font-size:12px;color:var(--mut)">للتسجيل في العدادات فقط. اختر هذه الشريحة بنفسك في تطبيق الرسائل أو واتساب قبل الإرسال.</p>`}
 const list=()=>db.camp||(db.camp=[]);
 const emps=()=>wmSel().map(w=>({key:'wl:'+w.id,name:w.name,type:'موظف',num:wmNum(w),em:(w.em||'').trim()}));
 const custs=()=>allSel().map(r=>({key:r.key,name:r.p.name,type:r.type,num:allNum(r.p),em:(r.p.em||'').trim()}));
@@ -2065,7 +2070,7 @@ function camp(aud,text,title,people){
   people.forEach(p=>{if(!c.r.some(x=>x.key==p.key))c.r.push({...p,s:'',ch:''})});
   cur[aud]=c.id;return c}
 /* من أُرسل إليه ولم يُؤكَّد بعد. لا نغيّر حالة من تم تأكيده */
-function mark(c,match,ch){c.r.forEach(x=>{if(!match(x))return;x.ch=ch;x.at=new Date().toISOString();if(x.s!='got'&&x.s!='read')x.s='sent'})}
+function mark(c,match,ch){c.r.forEach(x=>{if(!match(x))return;x.ch=ch;x.from=sender();x.at=new Date().toISOString();if(x.s!='got'&&x.s!='read')x.s='sent'})}
 function noAddr(c,field){c.r.forEach(x=>{if(!x[field]&&(x.s==''||x.s=='none'))x.s='none';else if(x[field]&&x.s=='none')x.s=''})}
 function bulk(aud,people,text,ch){
   const f=ch=='mail'?'em':'num';if(!people.some(p=>p[f]))return false;
@@ -2105,7 +2110,7 @@ window.cmpAll=(id,v)=>{const c=find(id),L=c.r.filter(x=>x.s=='sent'||(v=='read'&
   if(!confirm('تغيير حالة '+L.length+' إلى «'+ST[v]+'»؟'))return;L.forEach(x=>x.s=v);after()};
 window.cmpDel=id=>{if(!confirm('حذف عدادات هذه الرسالة؟'))return;db.camp=list().filter(c=>c.id!=id);after()};
 window.cmpCsv=id=>{const c=find(id),q=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};
-  dl('عداد_الرسائل_'+c.d+'.csv','\ufeff'+[['الاسم','النوع','الرقم','البريد','الوسيلة','الحالة'],...c.r.map(x=>[x.name,x.type,x.num,x.em,CH[x.ch]||x.ch,ST[x.s]])].map(r=>r.map(q).join(',')).join('\r\n'),'text/csv;charset=utf-8')};
+  dl('عداد_الرسائل_'+c.d+'.csv','\ufeff'+[['الاسم','النوع','الرقم','البريد','الوسيلة','الحالة','الشريحة المرسلة'],...c.r.map(x=>[x.name,x.type,x.num,x.em,CH[x.ch]||x.ch,ST[x.s],x.from||''])].map(r=>r.map(q).join(',')).join('\r\n'),'text/csv;charset=utf-8')};
 
 const counts=c=>{const n=s=>c.r.filter(x=>s.includes(x.s)).length;
   return{all:c.r.length,out:n(['sent','got','read','fail']),got:n(['got','read']),read:n(['read']),wait:n(['sent']),no:n(['fail','none',''])}};
@@ -2121,10 +2126,10 @@ function html(aud){
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:8px;margin:10px 0">${box('إجمالي الأشخاص',n.all,'#5b6590')}${box('أُرسلت إليهم',n.out,'#1d5fb4')}${box('استلموا',n.got,'#1f8f4e')}${box('قرأوا',n.read,'#0b8fb8')}${box('بانتظار التأكيد',n.wait,'#c98a00')}${box('لم يستلموا',n.no,'#b3261e')}</div>
   <p style="font-size:12px;color:var(--mut)">«استلموا» تشمل من قرأ. «لم يستلموا» تشمل من فشل الإرسال إليه ومن ليس له رقم أو بريد ومن لم تُرسل له بعد. حالة «استلم» و«قرأ» تسجلها أنت من القائمة.</p>
   <div class="row"><label>عرض<select onchange="cmpFlt('${aud}',this.value)">${[['all','الكل'],['got','استلموا'],['read','قرأوا'],['sent','بانتظار التأكيد'],['no','لم يستلموا']].map(([v,t])=>`<option value="${v}" ${v==f?'selected':''}>${t}</option>`).join('')}</select></label><button class="g" onclick="cmpAll('${c.id}','got')">✓✓ تأكيد استلام المنتظرين</button><button class="g" onclick="cmpAll('${c.id}','read')">👁 تأكيد قراءة الكل</button><button class="g" onclick="cmpCsv('${c.id}')">⬇ تصدير Excel (CSV)</button><button class="g" onclick="cmpDel('${c.id}')">🗑 حذف</button></div>
-  <div class="tw"><table><tr><th>الاسم</th><th>النوع</th><th>الوسيلة</th><th>الحالة</th></tr>${show.map(([x,i])=>`<tr><td>${esc(x.name)}</td><td>${x.type}</td><td>${esc(CH[x.ch]||x.ch||'—')}</td><td><select onchange="cmpSet('${c.id}',${i},this.value)">${Object.entries(ST).map(([v,t])=>`<option value="${v}" ${v==x.s?'selected':''}>${t}</option>`).join('')}</select></td></tr>`).join('')}</table></div>`}
+  <div class="tw"><table><tr><th>الاسم</th><th>النوع</th><th>الوسيلة</th><th>الحالة</th><th>الشريحة المرسلة</th></tr>${show.map(([x,i])=>`<tr><td>${esc(x.name)}</td><td>${x.type}</td><td>${esc(CH[x.ch]||x.ch||'—')}</td><td><select onchange="cmpSet('${c.id}',${i},this.value)">${Object.entries(ST).map(([v,t])=>`<option value="${v}" ${v==x.s?'selected':''}>${t}</option>`).join('')}</select></td><td dir="ltr">${esc(x.from||'—')}</td></tr>`).join('')}</table></div>`}
 function put(aud){let e=document.getElementById('cmp_'+aud);
   if(!e){e=document.createElement('div');e.className='card';e.id='cmp_'+aud;document.getElementById('app').appendChild(e)}e.innerHTML=html(aud)}
-function draw(){if(document.getElementById('bm'))put('cs');if(document.getElementById('wm_t')){put('emp');if(list().some(c=>c.aud=='form'))put('form')}}
+function draw(){sim();if(document.getElementById('bm'))put('cs');if(document.getElementById('wm_t')){put('emp');if(list().some(c=>c.aud=='form'))put('form')}}
 ['allV','wmV'].forEach(n=>{const o=window[n];window[n]=function(...a){const r=o.apply(this,a);draw();return r}});
 })();
 </script>
