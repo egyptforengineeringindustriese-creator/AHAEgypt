@@ -62,7 +62,10 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--bgimg
 .qtb{width:100%;border-collapse:collapse;margin-top:4mm}
 .qtb td{white-space:pre-line}.qtb th,.qtb td{border:1px solid #000!important;padding:1.8mm;text-align:center;font-size:11pt;background:rgba(255,255,255,.82)!important;color:#000!important}
 .qtb th{background:rgba(220,230,245,.95)!important}
-.qwrap{margin:-10px}.qcl{text-align:center;font-weight:bold;margin-top:6mm!important}
+.qwrap{margin:-10px}.qft{position:absolute;bottom:23mm;left:0;right:0;text-align:center}.qft .ahaf{display:inline-block;background:rgba(255,255,255,.92);padding:1mm 4mm;border-radius:3mm;margin:0!important}
+@media print{.qwrap{margin:0}#print:has(.qwrap){padding:0}#print .qpg{margin:0}#print .qpg:last-child{page-break-after:auto;break-after:auto}
+#print table.ahaw{width:100%;border-collapse:collapse;margin:0;font-size:inherit;background:none!important;box-shadow:none!important;border:0!important;border-radius:0!important}#print table.ahaw>tbody>tr>td,#print table.ahaw>tfoot>tr>td{border:0!important;padding:0!important;background:none!important;text-align:right;white-space:normal}.ahafx{position:fixed;bottom:2mm;left:0;right:0}}
+.qcl{text-align:center;font-weight:bold;margin-top:6mm!important}
 #cover img{position:absolute;top:0;left:0;width:100%;height:100%;max-height:none;max-width:none;object-fit:cover;object-position:center 30%;border-radius:0;box-shadow:none}
 #cover.fit img{object-fit:contain;object-position:center}
 #cover button.b{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);z-index:2;box-shadow:0 4px 14px rgba(0,0,0,.45)}
@@ -386,10 +389,13 @@ function dash(){
  <p class="k"><b>حماية البيانات:</b> يحفظ البرنامج كل ما تسجله فوراً داخل المتصفح، ولحمايته من فقدان الويندوز اضغط <b>📁 اختيار مجلد النسخ الاحتياطي</b> مرة واحدة واختر مجلداً على <b>قرص آخر (D:) أو فلاش أو مجلد OneDrive / Google Drive</b>، فيكتب البرنامج فيه نسخة كاملة (JSON + Excel) بعد كل حفظ تلقائياً. عند إعادة تثبيت الويندوز اضغط <b>📂 استرجاع من مجلد النسخ الاحتياطي</b> واختر المجلد نفسه.</p></div>`}
 function backup(){dl('backup.json',JSON.stringify(db),'application/json')}
 function restore(el){const r=new FileReader();r.onload=()=>{try{db=JSON.parse(r.result);SNAP=null;dbFix();save();go('dash')}catch(e){alert('ملف غير صالح')}};r.readAsText(el.files[0])}
+const AHAT='للاستفسار ارجو التواصل معنا من خلال موقعنا الالكترونى';
+const AHAF='<p class="ahaf" dir="rtl" style="text-align:center;font:bold 11pt Tahoma,Arial;color:#0b2a5b;margin:8px 0 0">'+AHAT+' <a href="https://www.ahaegypt.com" dir="ltr">www.ahaegypt.com</a></p>';
+const AHAX='<style>@page{mso-footer-data:"&C'+AHAT+' www.ahaegypt.com"}</style>';
 function dl(n,t,m){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:m}));a.download=n;a.click()}
 function csv(n,rows){const t='<table border="1">'+rows.map((r,i)=>'<tr>'+r.map(c=>(i?'<td>':'<th style="background:#ddd">')+esc(c)+(i?'</td>':'</th>')).join('')+'</tr>').join('')+'</table>';
- dl(n+'.xls','<html dir="rtl" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8"><!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet><x:Name>Sheet1</x:Name><x:WorksheetOptions><x:DisplayRightToLeft/></x:WorksheetOptions></x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]--></head><body>'+t+'</body></html>','application/vnd.ms-excel')}
-function wordDoc(n,h){dl(n+'.doc','<html dir="rtl" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>body{font-family:Arial;direction:rtl}table{border-collapse:collapse;width:100%}td,th{border:1px solid #000;padding:4px;text-align:right}th{background:#eee}.ph{border-bottom:2px solid #000;margin-bottom:10px}</style></head><body dir="rtl">'+h+'</body></html>','application/msword')}
+ dl(n+'.xls','<html dir="rtl" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8"><!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet><x:Name>Sheet1</x:Name><x:WorksheetOptions><x:DisplayRightToLeft/></x:WorksheetOptions></x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]-->'+AHAX+'</head><body>'+t+'</body></html>','application/vnd.ms-excel')}
+function wordDoc(n,h){dl(n+'.doc','<html dir="rtl" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>body{font-family:Arial;direction:rtl}table{border-collapse:collapse;width:100%}td,th{border:1px solid #000;padding:4px;text-align:right}th{background:#eee}.ph{border-bottom:2px solid #000;margin-bottom:10px}</style></head><body dir="rtl">'+h+AHAF+'</body></html>','application/msword')}
 let cap=null;
 function wordInv(id){cap=h=>wordDoc('فاتورة_'+db.inv.find(x=>x.id==id).no,h);printInv(id);cap=null}
 function wordWk(id){cap=h=>wordDoc('كشف_موظف_'+db.wl.find(x=>x.id==id).name,h);wprint(id);cap=null}
@@ -425,7 +431,7 @@ function delInv(id){if(confirm(eiOf(id)?'حذف الفاتورة؟\nسيتم أ�
 let pdfName=null;
 function asPDF(n,fn){pdfName=n;try{fn()}finally{pdfName=null}}
 function toast(m){const d=document.createElement('div');d.textContent=m;d.className='noprint';d.style.cssText='position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:8px;z-index:9;font-size:14px';document.body.appendChild(d);setTimeout(()=>d.remove(),8000)}
-function doPrint(h){if(cap){cap(h);return}$('#print').innerHTML=h;const t=document.title;if(pdfName){document.title=pdfName;toast('في نافذة الطباعة اختر الطابعة: Save as PDF أو Microsoft Print to PDF ثم احفظ')}setTimeout(()=>{window.print();document.title=t},80)}
+function doPrint(h){if(cap){cap(h);return}$('#print').innerHTML=h.includes('class="qwrap"')?h:'<table class="ahaw"><tbody><tr><td>'+h+'</td></tr></tbody><tfoot><tr><td><div style="height:14mm"></div></td></tr></tfoot></table><div class="ahafx">'+AHAF+'</div>';const t=document.title;if(pdfName){document.title=pdfName;toast('في نافذة الطباعة اختر الطابعة: Save as PDF أو Microsoft Print to PDF ثم احفظ')}setTimeout(()=>{window.print();document.title=t},80)}
 function printInv(id){const i=db.inv.find(x=>x.id==id),k=i.type=='sale'?'cust':'sup',t=tot(i);
  doPrint(`<div class="ph"><div><h2 style="margin:0">${esc(db.co)}</h2></div><div><h3 style="margin:0">فاتورة ${i.type=='sale'?'بيع':'شراء'} رقم ${i.no}</h3>التاريخ: ${i.date}</div></div>
  <p>${i.type=='sale'?'السيد/ العميل':'السيد/ المورد'}: <b>${esc(party(k,i.pid).name)}</b> &nbsp; ${esc(party(k,i.pid).phone||'')}</p>
@@ -589,7 +595,7 @@ function xlsx(sheets){const H='<?xml version="1.0" encoding="UTF-8" standalone="
  ['xl/workbook.xml',H+`<workbook ${NS} xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><bookViews><workbookView/></bookViews><sheets>`+used.map((n,i)=>`<sheet name="${xe(n)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')+'</sheets></workbook>'],
  ['xl/_rels/workbook.xml.rels',H+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+sheets.map((s,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')+`<Relationship Id="rId${sheets.length+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
  ['xl/styles.xml',H+`<styleSheet ${NS}><fonts count="2"><font><sz val="11"/><name val="Arial"/></font><font><b/><sz val="11"/><name val="Arial"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`]];
- sheets.forEach((sx,i)=>files.push([`xl/worksheets/sheet${i+1}.xml`,H+`<worksheet ${NS}><sheetViews><sheetView rightToLeft="1" workbookViewId="0"/></sheetViews><cols><col min="1" max="12" width="22" customWidth="1"/></cols><sheetData>`+sx.rows.map((r,y)=>`<row r="${y+1}">`+r.map((c,x)=>{const a=colL(x)+(y+1),st=y?'':' s="1"';return typeof c=='number'&&isFinite(c)?`<c r="${a}"${st}><v>${Math.round(c*100)/100}</v></c>`:`<c r="${a}"${st} t="inlineStr"><is><t>${xe(c??'')}</t></is></c>`}).join('')+'</row>').join('')+'</sheetData></worksheet>']));
+ sheets.forEach((sx,i)=>files.push([`xl/worksheets/sheet${i+1}.xml`,H+`<worksheet ${NS}><sheetViews><sheetView rightToLeft="1" workbookViewId="0"/></sheetViews><cols><col min="1" max="12" width="22" customWidth="1"/></cols><sheetData>`+sx.rows.map((r,y)=>`<row r="${y+1}">`+r.map((c,x)=>{const a=colL(x)+(y+1),st=y?'':' s="1"';return typeof c=='number'&&isFinite(c)?`<c r="${a}"${st}><v>${Math.round(c*100)/100}</v></c>`:`<c r="${a}"${st} t="inlineStr"><is><t>${xe(c??'')}</t></is></c>`}).join('')+'</row>').join('')+'</sheetData><pageMargins left="0.5" right="0.5" top="0.6" bottom="0.8" header="0.3" footer="0.3"/><headerFooter><oddFooter>&amp;C'+AHAT+' www.ahaegypt.com</oddFooter></headerFooter></worksheet>']));
  return zip(files)}
 async function saveBlob(name,blob){
  try{if(window.showSaveFilePicker){const h=await showSaveFilePicker({suggestedName:name,types:[{description:'Excel',accept:{'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':['.xlsx']}}]});const w=await h.createWritable();await w.write(blob);await w.close();toast('✅ تم الحفظ: '+h.name);return}}catch(e){if(e&&e.name=='AbortError')return}
@@ -670,11 +676,11 @@ const qTot=q=>q.rows.reduce((s,r)=>s+(+r.p||0),0);
 const nl=t=>esc(t);
 function qHtml(q){const B=[$('#qb1').src,$('#qb2').src],cur=q.cur||'$',rows=q.rows.filter(r=>r.d||r.p),ch=[];
  for(let i=0;i<rows.length;i+=9)ch.push(rows.slice(i,i+9));if(!ch.length)ch.push([]);
- const p1=`<div class="qpg"><img src="${B[0]}"><div class="qb1"><p class="qa">عناية السادة الافاضل / <b>${esc(q.cust)}</b></p><p>تتشرف شركة ايجيبت للصناعات الهندسية <b class="qr">A.H.A</b> بتقديم عرض السعر المرفق لسيادتكم</p><p>والذى يتضمن تفاصيل الماكينات المطلوبة وفقا للمواصفات والبيانات الموضحة بالعرض</p>${q.inc?`<p>ويشمل: ${nl(q.inc)}</p>`:''}<p class="qcl">وتفضلوا بقبول فائق الاحترام والتقدير</p></div></div>`;
+ const p1=`<div class="qpg"><img src="${B[0]}"><div class="qb1"><p class="qa">عناية السادة الافاضل / <b>${esc(q.cust)}</b></p><p>تتشرف شركة ايجيبت للصناعات الهندسية <b class="qr">A.H.A</b> بتقديم عرض السعر المرفق لسيادتكم</p><p>والذى يتضمن تفاصيل الماكينات المطلوبة وفقا للمواصفات والبيانات الموضحة بالعرض</p>${q.inc?`<p>ويشمل: ${nl(q.inc)}</p>`:''}<p class="qcl">وتفضلوا بقبول فائق الاحترام والتقدير</p></div><div class="qft">${AHAF}</div></div>`;
  return p1+ch.map((c,i)=>{const last=i==ch.length-1;return`<div class="qpg"><img src="${B[1]}"><div class="qb2"><h2 class="qt">عـرض سـعر</h2>${i==0?`<p class="qm">${q.no?'رقم العرض: '+qno(q)+' — ':''}التاريخ: ${q.date}</p><p>تقدم شركة ايجيبت للصناعات الهندسية <b class="qr">A.H.A</b> عرض سعر بالماكينات المطلوبة والمواصفات الاتية</p>`:''}
  <table class="qtb"><tr><th style="width:52%">البيان</th><th style="width:18%">السعر (${esc(cur)})</th><th>ملاحظات</th></tr>${c.map(r=>`<tr><td>${nl(r.d)}</td><td>${r.p!==''?f(r.p):''}</td><td>${nl(r.n)}</td></tr>`).join('')||'<tr><td>&nbsp;</td><td></td><td></td></tr>'}${last&&rows.length>1?`<tr><th>الإجمالي</th><th>${f(qTot(q))}</th><th></th></tr>`:''}</table>
  ${last?`${q.terms?`<div style="margin-top:4mm;direction:rtl;text-align:right;white-space:pre-line"><b>شروط العرض:</b>
-${nl(q.terms)}</div>`:''}<p class="qcl">وتفضلوا بقبول فائق الاحترام والتقدير</p>`:''}</div></div>`}).join('')}
+${nl(q.terms)}</div>`:''}<p class="qcl">وتفضلوا بقبول فائق الاحترام والتقدير</p>`:''}</div><div class="qft">${AHAF}</div></div>`}).join('')}
 function qCollect(){const g=i=>$('#'+i).value;return{id:qEd,no:qDraft&&qDraft.no,date:g('qd'),cust:g('qc').trim(),ph:g('qph'),wa:g('qwa'),em:g('qem'),inc:g('qinc'),terms:g('qtm'),cur:g('qcur'),
  rows:[...document.querySelectorAll('.qrw')].map(tr=>({d:tr.querySelector('.d').value,p:tr.querySelector('.p').value,n:tr.querySelector('.n').value}))}}
 function qtV(){const q=qDraft||{date:today(),cur:'$',rows:[{d:'',p:'',n:''},{d:'',p:'',n:''},{d:'',p:'',n:''}]};
@@ -1322,9 +1328,9 @@ function frExp(k){const F=frCur();if(!F||F.file)return;const h=frHtml(),w=frW(),
  if(k=='print')return doPrint(`<div class="ph"><h2 style="margin:0">${esc(db.co)}</h2><div>${today()}</div></div>${h}`);
  if(k=='pdf')return asPDF(nm,()=>doPrint(`<div class="ph"><h2 style="margin:0">${esc(db.co)}</h2><div>${today()}</div></div>${h}`));
  if(k=='doc')return wordDoc(nm,`<h3>${esc(db.co)}</h3>${h}`);
- if(k=='xls')return dl(nm+'.xls','<html dir="rtl" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8"></head><body>'+h+'</body></html>','application/vnd.ms-excel');
- if(k=='txt')return dl(nm+'.txt','﻿'+db.co+'\n\n'+frTxt(h),'text/plain;charset=utf-8');
- if(k=='html')return dl(nm+'.html','<html dir="rtl"><head><meta charset="utf-8"><title>'+esc(F.name)+'</title></head><body style="font-family:Arial">'+h+'</body></html>','text/html')}
+ if(k=='xls')return dl(nm+'.xls','<html dir="rtl" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8">'+AHAX+'</head><body>'+h+'</body></html>','application/vnd.ms-excel');
+ if(k=='txt')return dl(nm+'.txt','﻿'+db.co+'\n\n'+frTxt(h)+'\n\n'+AHAT+' www.ahaegypt.com','text/plain;charset=utf-8');
+ if(k=='html')return dl(nm+'.html','<html dir="rtl"><head><meta charset="utf-8"><title>'+esc(F.name)+'</title></head><body style="font-family:Arial">'+h+AHAF+'</body></html>','text/html')}
 function frMsg(w){const F=frCur();if(F.file)return `*${db.co}*\n${F.name}\n\nمرفق نموذج: ${F.file.n}`;frSave(true);return `*${db.co}*\n${F.name}\n\n`+frTxt(FRF(F.body||'',w))}
 function frGo(w,k){const F=frCur();if(!F)return false;k=k||w.sm||'wa';const t=frMsg(w);
  if(k=='em'){const e=(w.em||'').trim();if(!e){toast('لا يوجد بريد إلكتروني للموظف '+w.name);return false}const su=encodeURIComponent(F.name+' - '+db.co),b=encodeURIComponent(t.replace(/\*/g,''));
@@ -2110,7 +2116,7 @@ window.cmpAll=(id,v)=>{const c=find(id),L=c.r.filter(x=>x.s=='sent'||(v=='read'&
   if(!confirm('تغيير حالة '+L.length+' إلى «'+ST[v]+'»؟'))return;L.forEach(x=>x.s=v);after()};
 window.cmpDel=id=>{if(!confirm('حذف عدادات هذه الرسالة؟'))return;db.camp=list().filter(c=>c.id!=id);after()};
 window.cmpCsv=id=>{const c=find(id),q=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};
-  dl('عداد_الرسائل_'+c.d+'.csv','\ufeff'+[['الاسم','النوع','الرقم','البريد','الوسيلة','الحالة','الشريحة المرسلة'],...c.r.map(x=>[x.name,x.type,x.num,x.em,CH[x.ch]||x.ch,ST[x.s],x.from||''])].map(r=>r.map(q).join(',')).join('\r\n'),'text/csv;charset=utf-8')};
+  dl('عداد_الرسائل_'+c.d+'.csv','\ufeff'+[['الاسم','النوع','الرقم','البريد','الوسيلة','الحالة','الشريحة المرسلة'],...c.r.map(x=>[x.name,x.type,x.num,x.em,CH[x.ch]||x.ch,ST[x.s],x.from||''])].map(r=>r.map(q).join(',')).join('\r\n')+'\r\n\r\n"'+AHAT+' www.ahaegypt.com"','text/csv;charset=utf-8')};
 
 const counts=c=>{const n=s=>c.r.filter(x=>s.includes(x.s)).length;
   return{all:c.r.length,out:n(['sent','got','read','fail']),got:n(['got','read']),read:n(['read']),wait:n(['sent']),no:n(['fail','none',''])}};
