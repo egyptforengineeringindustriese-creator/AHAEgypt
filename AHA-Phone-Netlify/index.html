@@ -638,7 +638,7 @@ function printMc(){printList('سجل الماكينات والضمان',[['ال�
 /* ---------- WhatsApp ---------- */
 function hideCover(){$('#cover').style.display='none';bkRegrant()}
 function showCover(){$('#cover').style.display='flex'}
-function waNum(n){let d=String(n||'').replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);else if(d.startsWith('0'))d='20'+d.slice(1);else if(d.length==10&&d[0]=='1')d='20'+d;return d}
+function waNum(n,c){let d=String(n||'').replace(/[٠-٩]/g,x=>'٠١٢٣٤٥٦٧٨٩'.indexOf(x)).replace(/\D/g,'');const cc=String(c||'').includes('عراق')?'964':'20';if(d.startsWith('00'))d=d.slice(2);if(d.length<8)return'';if(d[0]=='0')d=cc+d.slice(1);else if(d.length==10&&d[0]=='1'&&cc=='20')d='20'+d;else if(d.length==10&&d[0]=='7'&&cc=='964')d=cc+d;return d}
 function waOpen(n,t){window.open('https://wa.me/'+waNum(n)+'?text='+encodeURIComponent(t.slice(0,3500)),'_blank')}
 function waGo(k,pid,t){const p=db[k].find(x=>x.id==pid);if(!p)return toast('اختر العميل أو المورد أولاً');let n=p.wa||p.phone;
  if(!waNum(n)){n=prompt('أدخل رقم الواتساب لـ '+p.name+' (مثال: 01012345678)');if(!n)return;p.wa=n;save()}waOpen(n,t)}
@@ -892,22 +892,36 @@ const ALLT={disc:'خصم خاص 🎉\nالسيد/ {الاسم}\nيسعدنا إ�
 const allRows=()=>['cust','sup'].flatMap(k=>(db[k]||[]).filter(p=>!(k=='sup'&&p.name=='رصيد افتتاحي')).map(p=>({k,key:k+':'+p.id,p,type:k=='cust'?'عميل':'مورد'})));
 const allShown=()=>allRows().filter(r=>(!allF||r.k==allF)&&(!allQ||[r.p.name,r.p.code,r.p.phone,r.p.wa,r.p.em,r.p.country].join(' ').toLowerCase().includes(allQ.toLowerCase())));
 const allSel=()=>allShown().filter(r=>!allOff.has(r.key));
-const allNum=p=>{const n=waNum(p.wa||p.phone);return n.length>=10?n:''};
+const allNum=p=>{for(const v of [p.wa,p.phone]){const n=waNum(v,p.country);if(n.length>=11&&n.length<=15)return n}return''};
+const okEm=e=>{e=String(e||'').trim();return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)?e:''};
+let plI=0;
+function plNext(){const seen=new Set(),L=allSel().filter(r=>{const n=allNum(r.p);if(!n||seen.has(n))return false;seen.add(n);return true});
+ if(!L.length)return toast('لا توجد أرقام في المحددين');if(plI>=L.length)plI=0;const i=plI++;rowSend(L[i].key,'sms');
+ const b=document.getElementById('plb');if(b)b.textContent='🖥️ Phone Link: '+(plI<L.length?'التالي ('+(plI+1)+' من '+L.length+')':'تم الكل — البدء من جديد')}
+function rowSend(key,ch){const r=allRows().find(x=>x.key==key);if(!r)return;const p=r.p,t=allMsg(p.name);
+ if(!(db.bmsg||'').trim())return toast('اكتب نص الرسالة أولاً');
+ if(ch=='mail'){mailGo(r.k,p.id,t,'عروض وخصومات - '+db.co);if(okEm(p.em))rowMark(r,ch);return}
+ let n=allNum(p);if(!n){const v=prompt('لا يوجد رقم صحيح لـ '+p.name+' — أدخل الرقم بكود الدولة (مثال: +201012345678)');if(!v)return;p.wa=v;save();n=allNum(p);if(!n)return toast('الرقم غير صحيح');allList()}
+ if(ch=='wa'){window.open('https://wa.me/'+n+'?text='+encodeURIComponent(t.slice(0,3500)),'_blank');toast('اضغط زر الإرسال داخل واتساب لإتمام الإرسال')}
+ else{const x=t.replace(/\*/g,''),ios=/iPhone|iPad/.test(navigator.userAgent);
+  if(!ios&&!/Android/.test(navigator.userAgent))allCp(x,'Phone Link: الرقم +'+n+' — تم نسخ نص الرسالة، الصقه إن لم يظهر ثم اضغط إرسال')
+  location.href='sms:+'+n+(ios?'&':'?')+'body='+encodeURIComponent(x)}
+ rowMark(r,ch)}
 const allUniq=f=>[...new Set(allSel().map(r=>f(r.p)).filter(Boolean))];
 const allMsg=name=>{let t=(db.bmsg||'').trim();t=name?t.split('{الاسم}').join(name):t.replace(/السيد\/ \{الاسم\}/g,'السادة الكرام').split('{الاسم}').join('');return t+'\n\n'+db.co};
 function allV(){db.bmsg=db.bmsg??ALLT.disc;
  $('#app').innerHTML=`<div class="card"><h3>📣 رسالة خصم أو عرض</h3><div class="row"><label>نوع الرسالة<select onchange="db.bmsg=ALLT[this.value];save();$('#bm').value=db.bmsg;allQi=0;allInfo()"><option value="disc">خصم</option><option value="offer">عرض</option><option value="free">رسالة أخرى</option></select></label></div>
  <label style="display:block;margin:8px 0">نص الرسالة (اكتب {الاسم} ليظهر اسم المستلم في واتساب)<textarea id="bm" rows="5" style="width:100%" oninput="db.bmsg=this.value;allQi=0;allInfo()" onchange="save()">${esc(db.bmsg)}</textarea></label>
- <div class="row"><button class="b" onclick="allMail()">✉️ بريد للجميع مرة واحدة</button><button class="b" onclick="allSms()">📱 رسالة SMS للجميع مرة واحدة</button><button class="b" style="background:#1f8f4e" id="bwa" onclick="allWa()"></button><button class="g" onclick="allVcf()">👤 ملف جهات اتصال (للبث في واتساب)</button><button class="g" onclick="allCopy()">📋 نسخ الأرقام</button></div></div>
- <div class="card"><div class="row"><h3 style="margin:0;flex:1">جميع العملاء والموردين</h3><label>عرض<select onchange="allF=this.value;allQi=0;allV()">${[['','الكل'],['cust','العملاء'],['sup','الموردين']].map(([v,n])=>`<option value="${v}" ${v==allF?'selected':''}>${n}</option>`).join('')}</select></label><label>بحث<input value="${esc(allQ)}" oninput="allQ=this.value;allQi=0;allList()"></label><button class="g" onclick="allPick(true)">تحديد الكل</button><button class="g" onclick="allPick(false)">إلغاء التحديد</button></div><p id="bin" style="font-weight:700"></p><div class="tw" id="btb"></div></div>`;
+ <div class="row"><button class="b" onclick="allMail()">✉️ بريد للجميع مرة واحدة</button><button class="b" onclick="allSms()">📱 رسالة SMS للجميع مرة واحدة</button><button class="b" style="background:#1f8f4e" id="bwa" onclick="allWa()"></button><button class="b" id="plb" onclick="plNext()">🖥️ SMS عبر Phone Link: واحد تلو الآخر</button><button class="g" onclick="location.href='ms-phone:'">🔗 فتح Phone Link</button><button class="g" onclick="allVcf()">👤 ملف جهات اتصال (للبث في واتساب)</button><button class="g" onclick="allCopy()">📋 نسخ الأرقام</button></div></div>
+ <div class="card"><div class="row"><h3 style="margin:0;flex:1">جميع العملاء والموردين</h3><label>عرض<select onchange="allF=this.value;allQi=0;allV()">${[['','الكل'],['cust','العملاء'],['sup','الموردين']].map(([v,n])=>`<option value="${v}" ${v==allF?'selected':''}>${n}</option>`).join('')}</select></label><label>بحث<input value="${esc(allQ)}" oninput="allQ=this.value;allQi=0;plI=0;allList()"></label><button class="g" onclick="allPick(true)">تحديد الكل</button><button class="g" onclick="allPick(false)">إلغاء التحديد</button></div><p id="bin" style="font-weight:700"></p><div class="tw" id="btb"></div></div>`;
  allList()}
 function allList(){const R=allShown();
- $('#btb').innerHTML=R.length?`<table><tr><th>إرسال</th><th>الكود</th><th>الاسم</th><th>النوع</th><th>واتساب / تليفون</th><th>البريد الإلكتروني</th><th>الدولة</th></tr>${R.map(r=>`<tr><td><input type="checkbox" style="width:20px;height:20px" ${allOff.has(r.key)?'':'checked'} onchange="allOff[this.checked?'delete':'add']('${r.key}');allQi=0;allInfo()"></td><td>${esc(r.p.code||'')}</td><td>${esc(r.p.name)}</td><td>${r.type}</td><td dir="ltr">${esc(r.p.wa||r.p.phone||'')}</td><td>${esc(r.p.em||'')}</td><td>${esc(r.p.country||'')}</td></tr>`).join('')}</table>`:'<p>لا يوجد عملاء أو موردين. أضفهم من بند العملاء أو الموردين.</p>';
+ $('#btb').innerHTML=R.length?`<table><tr><th>إرسال</th><th>الكود</th><th>الاسم</th><th>النوع</th><th>واتساب / تليفون</th><th>البريد الإلكتروني</th><th>الدولة</th><th>إرسال لهذا فقط</th></tr>${R.map(r=>`<tr><td><input type="checkbox" style="width:20px;height:20px" ${allOff.has(r.key)?'':'checked'} onchange="allOff[this.checked?'delete':'add']('${r.key}');allQi=0;allInfo()"></td><td>${esc(r.p.code||'')}</td><td>${esc(r.p.name)}</td><td>${r.type}</td><td dir="ltr">${esc(r.p.wa||r.p.phone||'')}</td><td>${esc(r.p.em||'')}</td><td>${esc(r.p.country||'')}</td><td style="white-space:nowrap">${[['wa','💬 واتساب','#1f8f4e'],['sms','📱 SMS','#2d2f8f'],['mail','✉️ بريد','#b5561d']].map(([c,l,bg])=>`<button class="b" style="background:${bg};padding:4px 8px;font-size:12px;margin:1px" onclick="rowSend('${r.key}','${c}')">${l}</button>`).join('')}</td></tr>`).join('')}</table>`:'<p>لا يوجد عملاء أو موردين. أضفهم من بند العملاء أو الموردين.</p>';
  allInfo()}
 function allInfo(){const n=allUniq(allNum).length;
- $('#bin').textContent=`المحدد: ${allSel().length} — لديهم رقم: ${n} — لديهم بريد: ${allUniq(p=>(p.em||'').trim()).length}`;
+ $('#bin').textContent=`المحدد: ${allSel().length} — لديهم رقم: ${n} — لديهم بريد: ${allUniq(p=>okEm(p.em)).length}`;
  $('#bwa').textContent=allQi&&allQi<n?`💬 واتساب: التالي (${allQi+1} من ${n})`:`💬 واتساب: واحد تلو الآخر (${n})`}
-function allPick(on){allShown().forEach(r=>allOff[on?'delete':'add'](r.key));allQi=0;allList()}
+function allPick(on){allShown().forEach(r=>allOff[on?'delete':'add'](r.key));allQi=0;plI=0;allList()}
 function allWa(){const L=[],seen=new Set();allSel().forEach(r=>{const n=allNum(r.p);if(n&&!seen.has(n)){seen.add(n);L.push({n,name:r.p.name})}});
  if(!L.length)return toast('لا توجد أرقام في المحددين');if(allQi>=L.length)allQi=0;
  const x=L[allQi++];waOpen(x.n,allMsg(x.name));if(allQi>=L.length){allQi=0;toast('✅ تم فتح آخر رسالة')}allInfo()}
@@ -915,7 +929,7 @@ function allCp(t,m){const fb=()=>prompt('انسخ من هنا:',t);navigator.cli
 function allCopy(){const L=allUniq(allNum);L.length?allCp(L.map(n=>'+'+n).join(', '),`✅ تم نسخ ${L.length} رقم`):toast('لا توجد أرقام في المحددين')}
 function allSms(){const L=allUniq(allNum).map(n=>'+'+n);if(!L.length)return toast('لا توجد أرقام في المحددين');
  const b=encodeURIComponent(allMsg(''));location.href=/iPhone|iPad/.test(navigator.userAgent)?'sms:/open?addresses='+L.join(',')+'&body='+b:'sms:'+L.join(',')+'?body='+b}
-function allMail(){const L=allUniq(p=>(p.em||'').trim());if(!L.length)return toast('لا يوجد بريد إلكتروني في المحددين');
+function allMail(){const L=allUniq(p=>okEm(p.em));if(!L.length)return toast('لا يوجد بريد إلكتروني في المحددين');
  const su=encodeURIComponent('عروض وخصومات - '+db.co),b=encodeURIComponent(allMsg('').replace(/\*/g,''));let to=L.join(',');
  if(to.length+b.length>1800){allCp(to,'تم نسخ العناوين — الصقها في خانة نسخة مخفية BCC');to=''}
  if(!db.mm){db.mm=confirm('هل تستخدم Gmail على الويب؟\nموافق = Gmail\nإلغاء = برنامج البريد المثبت على الجهاز')?'g':'c';save()}
@@ -2066,7 +2080,7 @@ function sim(){const a=document.querySelector('#app>.card');if(!a||!document.que
   e.innerHTML=`<label>📶 رقم الشريحة المُرسِلة<input dir="ltr" value="${esc(sender())}" onchange="cmpSender(this.value)"></label><p style="font-size:12px;color:var(--mut)">للتسجيل في العدادات فقط. اختر هذه الشريحة بنفسك في تطبيق الرسائل أو واتساب قبل الإرسال.</p>`}
 const list=()=>db.camp||(db.camp=[]);
 const emps=()=>wmSel().map(w=>({key:'wl:'+w.id,name:w.name,type:'موظف',num:wmNum(w),em:(w.em||'').trim()}));
-const custs=()=>allSel().map(r=>({key:r.key,name:r.p.name,type:r.type,num:allNum(r.p),em:(r.p.em||'').trim()}));
+const custs=()=>allSel().map(r=>({key:r.key,name:r.p.name,type:r.type,num:allNum(r.p),em:okEm(r.p.em)}));
 /* حملة واحدة لكل نص رسالة في نفس اليوم */
 function camp(aud,text,title,people){
   let c=list().find(x=>x.aud==aud&&x.text==text&&x.d==today());
@@ -2092,6 +2106,7 @@ hook('wmMail',()=>bulk('emp',emps(),(db.wmsg||'').trim(),'mail'));
 hook('allWa',()=>one('cs',custs(),(db.bmsg||'').trim(),allQi));
 hook('allSms',()=>bulk('cs',custs(),(db.bmsg||'').trim(),'sms'));
 hook('allMail',()=>bulk('cs',custs(),(db.bmsg||'').trim(),'mail'));
+window.rowMark=(r,ch)=>{const p=r.p,c=camp('cs',(db.bmsg||'').trim(),'',[{key:r.key,name:p.name,type:r.type,num:allNum(p),em:okEm(p.em)}]);mark(c,x=>x.key==r.key,ch);save();draw()};
 /* الإرسال المتتابع لنماذج الشركة */
 const go0=window.frGo,bulk0=window.frBulk;let inBulk=false;
 window.frGo=function(w,k){const ok=go0(w,k);if(inBulk){const F=frCur(),ch=k||w.sm||'wa';
