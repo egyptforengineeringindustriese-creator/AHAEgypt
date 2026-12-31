@@ -27,11 +27,6 @@ label{display:flex;flex-direction:column;font-size:13px;color:var(--mut);gap:3px
 th,td{border:1px solid var(--bd);padding:6px 8px;text-align:right;font-size:14px}th{background:rgba(29,95,180,.12)}
 .pos{color:var(--bad)}.neg{color:var(--ok)}
 #print{display:none}
-#print table.pfw{width:100%;border-collapse:collapse;font-size:inherit!important}
-#print table.pfw>tbody>tr>td,#print table.pfw>tfoot>tr>td{border:0!important;padding:0!important;font-size:inherit!important;background:none}
-.pfs{height:14mm}
-.pfx{position:fixed;left:0;right:0;bottom:0;direction:rtl;text-align:center;font-size:11px;border-top:1px solid #000;padding-top:4px;background:#fff;color:#000}
-.qft{position:absolute;bottom:3mm;left:50%;transform:translateX(-50%);white-space:nowrap;direction:rtl;background:#fff;color:#000;border-radius:10px;padding:.8mm 4mm;font-size:9pt}
 @media print{
  body{background:#fff;color:#000}header,nav,main,.noprint{display:none!important}
  #print{display:block;padding:10px;color:#000}#print table th,#print table td{border:1px solid #000;color:#000}
@@ -59,7 +54,6 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--bgimg
 @media print{body::before{display:none}}
 @page quote{size:A4;margin:0}
 .qpg{page:quote;position:relative;width:210mm;height:296mm;overflow:hidden;page-break-after:always;break-after:page;background:#fff;color:#000;margin:0 auto 6mm;-webkit-print-color-adjust:exact;print-color-adjust:exact;font-family:Tahoma,Arial,sans-serif;direction:rtl}
-@media print{#print:has(>.qwrap){padding:0!important}.qpg{margin:0!important}.qpg:last-child{page-break-after:auto;break-after:auto}html:has(#print>.qwrap),body:has(#print>.qwrap){margin:0!important;padding:0!important;min-height:0!important;height:auto!important;background:#fff!important}body:has(#print>.qwrap)>:not(#print){display:none!important}}
 .qpg>img{position:absolute;top:0;left:0;width:100%;height:100%}
 .qb1{position:absolute;top:99mm;left:22mm;right:22mm;font-size:14pt;line-height:2.1;text-align:right}
 .qb2{position:absolute;top:72mm;left:16mm;right:16mm;font-size:11pt;text-align:right}
@@ -392,13 +386,13 @@ function dash(){
  <p class="k"><b>حماية البيانات:</b> يحفظ البرنامج كل ما تسجله فوراً داخل المتصفح، ولحمايته من فقدان الويندوز اضغط <b>📁 اختيار مجلد النسخ الاحتياطي</b> مرة واحدة واختر مجلداً على <b>قرص آخر (D:) أو فلاش أو مجلد OneDrive / Google Drive</b>، فيكتب البرنامج فيه نسخة كاملة (JSON + Excel) بعد كل حفظ تلقائياً. عند إعادة تثبيت الويندوز اضغط <b>📂 استرجاع من مجلد النسخ الاحتياطي</b> واختر المجلد نفسه.</p></div>`}
 function backup(){dl('backup.json',JSON.stringify(db),'application/json')}
 function restore(el){const r=new FileReader();r.onload=()=>{try{db=JSON.parse(r.result);SNAP=null;dbFix();save();go('dash')}catch(e){alert('ملف غير صالح')}};r.readAsText(el.files[0])}
-/* ---------- contact footer ---------- */
-const FTX='في حالة وجود استفسار ارجو التواصل معنا من خلال موقعنا الالكترونى',FURL='www.ahaegypt.com',FLINE=FTX+' '+FURL;
-const FH='<p dir="rtl" style="text-align:center;border-top:1px solid #999;margin-top:18px;padding-top:6px;font-size:10pt">'+FTX+' <span dir="ltr">'+FURL+'</span></p>';
+const FT_TXT='للاستفسار ارجو التواصل معنا من خلال موقعنا الالكترونى www.ahaegypt.com';
+const FT_HTML='<div class="aft" dir="rtl" style="text-align:center;font-size:10pt;color:#000;margin-top:8px">للاستفسار ارجو التواصل معنا من خلال موقعنا الالكترونى <a href="https://www.ahaegypt.com" dir="ltr" style="color:#0b4aa2">www.ahaegypt.com</a></div>';
+const ftPrint=h=>h.includes('class="qpg"')?h:'<table class="pw"><tbody><tr><td>'+h+'</td></tr></tbody><tfoot><tr><td><div class="ftsp"></div></td></tr></tfoot></table>'+FT_HTML.replace('class="aft"','class="aft fx"');
 function dl(n,t,m){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:m}));a.download=n;a.click()}
-function csv(n,rows){const t='<table border="1">'+rows.map((r,i)=>'<tr>'+r.map(c=>(i?'<td>':'<th style="background:#ddd">')+esc(c)+(i?'</td>':'</th>')).join('')+'</tr>').join('')+'</table>'+FH;
- dl(n+'.xls','<html dir="rtl" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8"><!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet><x:Name>Sheet1</x:Name><x:WorksheetOptions><x:DisplayRightToLeft/></x:WorksheetOptions></x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]--></head><body>'+t+'</body></html>','application/vnd.ms-excel')}
-function wordDoc(n,h){dl(n+'.doc','<html dir="rtl" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>body{font-family:Arial;direction:rtl}table{border-collapse:collapse;width:100%}td,th{border:1px solid #000;padding:4px;text-align:right}th{background:#eee}.ph{border-bottom:2px solid #000;margin-bottom:10px}</style></head><body dir="rtl">'+h+FH+'</body></html>','application/msword')}
+function csv(n,rows){const t='<table border="1">'+rows.map((r,i)=>'<tr>'+r.map(c=>(i?'<td>':'<th style="background:#ddd">')+esc(c)+(i?'</td>':'</th>')).join('')+'</tr>').join('')+'</table>';
+ dl(n+'.xls','<html dir="rtl" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8"><!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet><x:Name>Sheet1</x:Name><x:WorksheetOptions><x:DisplayRightToLeft/></x:WorksheetOptions></x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]--></head><body>'+t+FT_HTML+'</body></html>','application/vnd.ms-excel')}
+function wordDoc(n,h){dl(n+'.doc','<html dir="rtl" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>body{font-family:Arial;direction:rtl}table{border-collapse:collapse;width:100%}td,th{border:1px solid #000;padding:4px;text-align:right}th{background:#eee}.ph{border-bottom:2px solid #000;margin-bottom:10px}</style></head><body dir="rtl">'+h+FT_HTML+'</body></html>','application/msword')}
 let cap=null;
 function wordInv(id){cap=h=>wordDoc('فاتورة_'+db.inv.find(x=>x.id==id).no,h);printInv(id);cap=null}
 function wordWk(id){cap=h=>wordDoc('كشف_موظف_'+db.wl.find(x=>x.id==id).name,h);wprint(id);cap=null}
@@ -434,7 +428,7 @@ function delInv(id){if(confirm(eiOf(id)?'حذف الفاتورة؟\nسيتم أ�
 let pdfName=null;
 function asPDF(n,fn){pdfName=n;try{fn()}finally{pdfName=null}}
 function toast(m){const d=document.createElement('div');d.textContent=m;d.className='noprint';d.style.cssText='position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:8px;z-index:9;font-size:14px';document.body.appendChild(d);setTimeout(()=>d.remove(),8000)}
-function doPrint(h){if(cap){cap(h);return}$('#print').innerHTML=h.includes('class="qwrap"')?h:'<table class="pfw"><tbody><tr><td>'+h+'</td></tr></tbody><tfoot><tr><td><div class="pfs"></div></td></tr></tfoot></table><div class="pfx">'+FTX+' <span dir="ltr">'+FURL+'</span></div>';const t=document.title;if(pdfName){document.title=pdfName;toast('في نافذة الطباعة اختر الطابعة: Save as PDF أو Microsoft Print to PDF ثم احفظ')}setTimeout(()=>{window.print();document.title=t},80)}
+function doPrint(h){if(cap){cap(h);return}$('#print').innerHTML=ftPrint(h);const t=document.title;if(pdfName){document.title=pdfName;toast('في نافذة الطباعة اختر الطابعة: Save as PDF أو Microsoft Print to PDF ثم احفظ')}setTimeout(()=>{window.print();document.title=t},80)}
 function printInv(id){const i=db.inv.find(x=>x.id==id),k=i.type=='sale'?'cust':'sup',t=tot(i);
  doPrint(`<div class="ph"><div><h2 style="margin:0">${esc(db.co)}</h2></div><div><h3 style="margin:0">فاتورة ${i.type=='sale'?'بيع':'شراء'} رقم ${i.no}</h3>التاريخ: ${i.date}</div></div>
  <p>${i.type=='sale'?'السيد/ العميل':'السيد/ المورد'}: <b>${esc(party(k,i.pid).name)}</b> &nbsp; ${esc(party(k,i.pid).phone||'')}</p>
@@ -598,7 +592,7 @@ function xlsx(sheets){const H='<?xml version="1.0" encoding="UTF-8" standalone="
  ['xl/workbook.xml',H+`<workbook ${NS} xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><bookViews><workbookView/></bookViews><sheets>`+used.map((n,i)=>`<sheet name="${xe(n)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')+'</sheets></workbook>'],
  ['xl/_rels/workbook.xml.rels',H+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+sheets.map((s,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')+`<Relationship Id="rId${sheets.length+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
  ['xl/styles.xml',H+`<styleSheet ${NS}><fonts count="2"><font><sz val="11"/><name val="Arial"/></font><font><b/><sz val="11"/><name val="Arial"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`]];
- sheets.forEach((sx,i)=>files.push([`xl/worksheets/sheet${i+1}.xml`,H+`<worksheet ${NS}><sheetViews><sheetView rightToLeft="1" workbookViewId="0"/></sheetViews><cols><col min="1" max="12" width="22" customWidth="1"/></cols><sheetData>`+(sx.tpl?sx.rows:[...sx.rows,[],[FLINE]]).map((r,y)=>`<row r="${y+1}">`+r.map((c,x)=>{const a=colL(x)+(y+1),st=y?'':' s="1"';return typeof c=='number'&&isFinite(c)?`<c r="${a}"${st}><v>${Math.round(c*100)/100}</v></c>`:`<c r="${a}"${st} t="inlineStr"><is><t>${xe(c??'')}</t></is></c>`}).join('')+'</row>').join('')+'</sheetData>'+(sx.tpl?'<headerFooter><oddFooter>&amp;C'+FLINE+'</oddFooter></headerFooter>':'')+'</worksheet>']));
+ sheets.forEach((sx,i)=>files.push([`xl/worksheets/sheet${i+1}.xml`,H+`<worksheet ${NS}><sheetViews><sheetView rightToLeft="1" workbookViewId="0"/></sheetViews><cols><col min="1" max="12" width="22" customWidth="1"/></cols><sheetData>`+sx.rows.map((r,y)=>`<row r="${y+1}">`+r.map((c,x)=>{const a=colL(x)+(y+1),st=y?'':' s="1"';return typeof c=='number'&&isFinite(c)?`<c r="${a}"${st}><v>${Math.round(c*100)/100}</v></c>`:`<c r="${a}"${st} t="inlineStr"><is><t>${xe(c??'')}</t></is></c>`}).join('')+'</row>').join('')+`<row r="${sx.rows.length+2}"><c r="A${sx.rows.length+2}" t="inlineStr"><is><t>${xe(FT_TXT)}</t></is></c></row>`+'</sheetData></worksheet>']));
  return zip(files)}
 async function saveBlob(name,blob){
  try{if(window.showSaveFilePicker){const h=await showSaveFilePicker({suggestedName:name,types:[{description:'Excel',accept:{'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':['.xlsx']}}]});const w=await h.createWritable();await w.write(blob);await w.close();toast('✅ تم الحفظ: '+h.name);return}}catch(e){if(e&&e.name=='AbortError')return}
@@ -644,7 +638,7 @@ function printMc(){printList('سجل الماكينات والضمان',[['ال�
 /* ---------- WhatsApp ---------- */
 function hideCover(){$('#cover').style.display='none';bkRegrant()}
 function showCover(){$('#cover').style.display='flex'}
-function waNum(n){let d=String(n||'').replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);else if(d.startsWith('0'))d='20'+d.slice(1);else if(d.length==10&&d[0]=='1')d='20'+d;return d}
+function waNum(n,c){let d=String(n||'').replace(/[٠-٩]/g,x=>'٠١٢٣٤٥٦٧٨٩'.indexOf(x)).replace(/\D/g,'');const cc=String(c||'').includes('عراق')?'964':'20';if(d.startsWith('00'))d=d.slice(2);if(d.length<8)return'';if(d[0]=='0')d=cc+d.slice(1);else if(d.length==10&&d[0]=='1'&&cc=='20')d='20'+d;else if(d.length==10&&d[0]=='7'&&cc=='964')d=cc+d;return d}
 function waOpen(n,t){window.open('https://wa.me/'+waNum(n)+'?text='+encodeURIComponent(t.slice(0,3500)),'_blank')}
 function waGo(k,pid,t){const p=db[k].find(x=>x.id==pid);if(!p)return toast('اختر العميل أو المورد أولاً');let n=p.wa||p.phone;
  if(!waNum(n)){n=prompt('أدخل رقم الواتساب لـ '+p.name+' (مثال: 01012345678)');if(!n)return;p.wa=n;save()}waOpen(n,t)}
@@ -677,14 +671,13 @@ let qEd=null,qDraft=null;
 const qno=q=>q.no?'AHA-Q-'+String(q.no).padStart(3,'0'):'(جديد)';
 const qTot=q=>q.rows.reduce((s,r)=>s+(+r.p||0),0);
 const nl=t=>esc(t);
-function qFt(){return '<div class="qft">'+FTX+' <span dir="ltr">'+FURL+'</span></div>'}
 function qHtml(q){const B=[$('#qb1').src,$('#qb2').src],cur=q.cur||'$',rows=q.rows.filter(r=>r.d||r.p),ch=[];
  for(let i=0;i<rows.length;i+=9)ch.push(rows.slice(i,i+9));if(!ch.length)ch.push([]);
- const p1=`<div class="qpg"><img src="${B[0]}"><div class="qb1"><p class="qa">عناية السادة الافاضل / <b>${esc(q.cust)}</b></p><p>تتشرف شركة ايجيبت للصناعات الهندسية <b class="qr">A.H.A</b> بتقديم عرض السعر المرفق لسيادتكم</p><p>والذى يتضمن تفاصيل الماكينات المطلوبة وفقا للمواصفات والبيانات الموضحة بالعرض</p>${q.inc?`<p>ويشمل: ${nl(q.inc)}</p>`:''}<p class="qcl">وتفضلوا بقبول فائق الاحترام والتقدير</p></div>${qFt()}</div>`;
- return p1+ch.map((c,i)=>{const last=i==ch.length-1;return`<div class="qpg"><img src="${B[1]}"><div class="qb2"><h2 class="qt">عـرض سـعر</h2>${i==0?`<p class="qm">${q.no?'رقم العرض: '+qno(q)+' — ':''}التاريخ: ${q.date}</p><p>تقدم شركة ايجيبت للصناعات الهندسية <b class="qr">A.H.A</b> عرض سعر بالماكينات المطلوبة والمواصفات الاتية</p>`:''}
+ const p1=`<div class="qpg"><img src="${B[0]}"><div class="qft">للاستفسار ارجو التواصل معنا من خلال موقعنا الالكترونى <a href="https://www.ahaegypt.com" dir="ltr">www.ahaegypt.com</a></div><div class="qb1"><p class="qa">عناية السادة الافاضل / <b>${esc(q.cust)}</b></p><p>تتشرف شركة ايجيبت للصناعات الهندسية <b class="qr">A.H.A</b> بتقديم عرض السعر المرفق لسيادتكم</p><p>والذى يتضمن تفاصيل الماكينات المطلوبة وفقا للمواصفات والبيانات الموضحة بالعرض</p>${q.inc?`<p>ويشمل: ${nl(q.inc)}</p>`:''}<p class="qcl">وتفضلوا بقبول فائق الاحترام والتقدير</p></div></div>`;
+ return p1+ch.map((c,i)=>{const last=i==ch.length-1;return`<div class="qpg"><img src="${B[1]}"><div class="qft">للاستفسار ارجو التواصل معنا من خلال موقعنا الالكترونى <a href="https://www.ahaegypt.com" dir="ltr">www.ahaegypt.com</a></div><div class="qb2"><h2 class="qt">عـرض سـعر</h2>${i==0?`<p class="qm">${q.no?'رقم العرض: '+qno(q)+' — ':''}التاريخ: ${q.date}</p><p>تقدم شركة ايجيبت للصناعات الهندسية <b class="qr">A.H.A</b> عرض سعر بالماكينات المطلوبة والمواصفات الاتية</p>`:''}
  <table class="qtb"><tr><th style="width:52%">البيان</th><th style="width:18%">السعر (${esc(cur)})</th><th>ملاحظات</th></tr>${c.map(r=>`<tr><td>${nl(r.d)}</td><td>${r.p!==''?f(r.p):''}</td><td>${nl(r.n)}</td></tr>`).join('')||'<tr><td>&nbsp;</td><td></td><td></td></tr>'}${last&&rows.length>1?`<tr><th>الإجمالي</th><th>${f(qTot(q))}</th><th></th></tr>`:''}</table>
  ${last?`${q.terms?`<div style="margin-top:4mm;direction:rtl;text-align:right;white-space:pre-line"><b>شروط العرض:</b>
-${nl(q.terms)}</div>`:''}<p class="qcl">وتفضلوا بقبول فائق الاحترام والتقدير</p>`:''}</div>${qFt()}</div>`}).join('')}
+${nl(q.terms)}</div>`:''}<p class="qcl">وتفضلوا بقبول فائق الاحترام والتقدير</p>`:''}</div></div>`}).join('')}
 function qCollect(){const g=i=>$('#'+i).value;return{id:qEd,no:qDraft&&qDraft.no,date:g('qd'),cust:g('qc').trim(),ph:g('qph'),wa:g('qwa'),em:g('qem'),inc:g('qinc'),terms:g('qtm'),cur:g('qcur'),
  rows:[...document.querySelectorAll('.qrw')].map(tr=>({d:tr.querySelector('.d').value,p:tr.querySelector('.p').value,n:tr.querySelector('.n').value}))}}
 function qtV(){const q=qDraft||{date:today(),cur:'$',rows:[{d:'',p:'',n:''},{d:'',p:'',n:''},{d:'',p:'',n:''}]};
@@ -739,7 +732,8 @@ async function xlsxRead(buf){const z=await unz(buf),ss=[],X=t=>new DOMParser().p
  const nm=Object.keys(z).filter(k=>k.includes('worksheets/')).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}))[0];if(!nm)throw new Error('لا توجد ورقة بيانات في الملف');
  const rows=[];X(z[nm]).querySelectorAll('row').forEach(r=>{const row=[];r.querySelectorAll('c').forEach(c=>{const ci=[...(c.getAttribute('r')||'').replace(/\d/g,'')].reduce((a,ch)=>a*26+ch.charCodeAt(0)-64,0)-1,t=c.getAttribute('t'),v=c.querySelector('v');
   row[ci>=0?ci:row.length]=t=='inlineStr'?[...c.querySelectorAll('t')].map(x=>x.textContent).join(''):t=='s'&&v?ss[+v.textContent]:v?v.textContent:''});rows.push(Array.from(row,x=>x??''))});return rows}
-async function readSheet(file){const buf=new Uint8Array(await file.arrayBuffer());
+async function readSheet(file){return(await readRows(file)).filter(r=>!String(r[0]||'').startsWith('للاستفسار'))}
+async function readRows(file){const buf=new Uint8Array(await file.arrayBuffer());
  if(buf[0]==0x50&&buf[1]==0x4B)return xlsxRead(buf);
  let t;try{t=new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch(e){t=new TextDecoder('windows-1256').decode(buf)}
  if(/<table/i.test(t))return[...new DOMParser().parseFromString(t,'text/html').querySelector('table').rows].map(r=>[...r.cells].map(c=>c.textContent.trim()));
@@ -749,8 +743,8 @@ function impV(){$('#app').innerHTML=`<div class="card"><h3>📥 استيراد �
  <div class="row"><label>نوع البيانات<select id="it" onchange="impT=this.value;impReset()">${Object.entries(IMP).map(([k,v])=>`<option value="${k}" ${k==impT?'selected':''}>${v[0]}</option>`).join('')}</select></label><button class="g" onclick="impTpl()">⬇️ تحميل نموذج Excel فارغ</button></div>
  <div class="row"><label>ملف Excel / CSV<input type="file" id="if" accept=".xlsx,.csv,.txt,.xls,.html" onchange="impLoad(this.files[0])"></label></div><div id="ipv"></div></div>`}
 function impReset(){impMap=[];$('#ipv').innerHTML='';$('#if').value=''}
-function impTpl(){const F=IMP[impT][1];saveBlob('نموذج_'+IMP[impT][0]+'.xlsx',xlsx([{n:IMP[impT][0],rows:[F.map(x=>x[1]),F.map(()=>'')],tpl:1}]))}
-async function impLoad(f){if(!f)return;try{const rows=(await readSheet(f)).filter(r=>r.some(c=>String(c??'').trim()!=='')&&!r.some(c=>String(c??'').trim()===FLINE));if(!rows.length)return toast('الملف فارغ');impRaw=rows;impBuild()}catch(e){$('#ipv').innerHTML='<p class="pos">'+esc(e.message||'تعذر قراءة الملف')+'</p>'}}
+function impTpl(){const F=IMP[impT][1];saveBlob('نموذج_'+IMP[impT][0]+'.xlsx',xlsx([{n:IMP[impT][0],rows:[F.map(x=>x[1]),F.map(()=>'')]}]))}
+async function impLoad(f){if(!f)return;try{const rows=(await readSheet(f)).filter(r=>r.some(c=>String(c??'').trim()!==''));if(!rows.length)return toast('الملف فارغ');impRaw=rows;impBuild()}catch(e){$('#ipv').innerHTML='<p class="pos">'+esc(e.message||'تعذر قراءة الملف')+'</p>'}}
 function impBuild(){const F=IMP[impT][1],H=impRaw[0].map(nz),used=new Set();
  const col=F.map(()=>-1);[...F.keys()].sort((a,b)=>(F[b][0]=='country')-(F[a][0]=='country')).forEach(n=>{let i=-1;for(const s of F[n][2]){i=H.findIndex((h,j)=>!used.has(j)&&h&&h.includes(nz(s)));if(i>=0)break}if(i>=0)used.add(i);col[n]=i});
  let data=impRaw.slice(1),cm=col,pos=false;if(col.every(i=>i<0)){cm=F.map((_,i)=>i);data=impRaw;pos=true}
@@ -898,22 +892,36 @@ const ALLT={disc:'خصم خاص 🎉\nالسيد/ {الاسم}\nيسعدنا إ�
 const allRows=()=>['cust','sup'].flatMap(k=>(db[k]||[]).filter(p=>!(k=='sup'&&p.name=='رصيد افتتاحي')).map(p=>({k,key:k+':'+p.id,p,type:k=='cust'?'عميل':'مورد'})));
 const allShown=()=>allRows().filter(r=>(!allF||r.k==allF)&&(!allQ||[r.p.name,r.p.code,r.p.phone,r.p.wa,r.p.em,r.p.country].join(' ').toLowerCase().includes(allQ.toLowerCase())));
 const allSel=()=>allShown().filter(r=>!allOff.has(r.key));
-const allNum=p=>{const n=waNum(p.wa||p.phone);return n.length>=10?n:''};
+const allNum=p=>{for(const v of [p.wa,p.phone]){const n=waNum(v,p.country);if(n.length>=11&&n.length<=15)return n}return''};
+const okEm=e=>{e=String(e||'').trim();return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)?e:''};
+let plI=0;
+function plNext(){const seen=new Set(),L=allSel().filter(r=>{const n=allNum(r.p);if(!n||seen.has(n))return false;seen.add(n);return true});
+ if(!L.length)return toast('لا توجد أرقام في المحددين');if(plI>=L.length)plI=0;const i=plI++;rowSend(L[i].key,'sms');
+ const b=document.getElementById('plb');if(b)b.textContent='🖥️ Phone Link: '+(plI<L.length?'التالي ('+(plI+1)+' من '+L.length+')':'تم الكل — البدء من جديد')}
+function rowSend(key,ch){const r=allRows().find(x=>x.key==key);if(!r)return;const p=r.p,t=allMsg(p.name);
+ if(!(db.bmsg||'').trim())return toast('اكتب نص الرسالة أولاً');
+ if(ch=='mail'){mailGo(r.k,p.id,t,'عروض وخصومات - '+db.co);if(okEm(p.em))rowMark(r,ch);return}
+ let n=allNum(p);if(!n){const v=prompt('لا يوجد رقم صحيح لـ '+p.name+' — أدخل الرقم بكود الدولة (مثال: +201012345678)');if(!v)return;p.wa=v;save();n=allNum(p);if(!n)return toast('الرقم غير صحيح');allList()}
+ if(ch=='wa'){window.open('https://wa.me/'+n+'?text='+encodeURIComponent(t.slice(0,3500)),'_blank');toast('اضغط زر الإرسال داخل واتساب لإتمام الإرسال')}
+ else{const x=t.replace(/\*/g,''),ios=/iPhone|iPad/.test(navigator.userAgent);
+  if(!ios&&!/Android/.test(navigator.userAgent))allCp(x,'Phone Link: الرقم +'+n+' — تم نسخ نص الرسالة، الصقه إن لم يظهر ثم اضغط إرسال')
+  location.href='sms:+'+n+(ios?'&':'?')+'body='+encodeURIComponent(x)}
+ rowMark(r,ch)}
 const allUniq=f=>[...new Set(allSel().map(r=>f(r.p)).filter(Boolean))];
 const allMsg=name=>{let t=(db.bmsg||'').trim();t=name?t.split('{الاسم}').join(name):t.replace(/السيد\/ \{الاسم\}/g,'السادة الكرام').split('{الاسم}').join('');return t+'\n\n'+db.co};
 function allV(){db.bmsg=db.bmsg??ALLT.disc;
  $('#app').innerHTML=`<div class="card"><h3>📣 رسالة خصم أو عرض</h3><div class="row"><label>نوع الرسالة<select onchange="db.bmsg=ALLT[this.value];save();$('#bm').value=db.bmsg;allQi=0;allInfo()"><option value="disc">خصم</option><option value="offer">عرض</option><option value="free">رسالة أخرى</option></select></label></div>
  <label style="display:block;margin:8px 0">نص الرسالة (اكتب {الاسم} ليظهر اسم المستلم في واتساب)<textarea id="bm" rows="5" style="width:100%" oninput="db.bmsg=this.value;allQi=0;allInfo()" onchange="save()">${esc(db.bmsg)}</textarea></label>
- <div class="row"><button class="b" onclick="allMail()">✉️ بريد للجميع مرة واحدة</button><button class="b" onclick="allSms()">📱 رسالة SMS للجميع مرة واحدة</button><button class="b" style="background:#1f8f4e" id="bwa" onclick="allWa()"></button><button class="g" onclick="allVcf()">👤 ملف جهات اتصال (للبث في واتساب)</button><button class="g" onclick="allCopy()">📋 نسخ الأرقام</button></div></div>
- <div class="card"><div class="row"><h3 style="margin:0;flex:1">جميع العملاء والموردين</h3><label>عرض<select onchange="allF=this.value;allQi=0;allV()">${[['','الكل'],['cust','العملاء'],['sup','الموردين']].map(([v,n])=>`<option value="${v}" ${v==allF?'selected':''}>${n}</option>`).join('')}</select></label><label>بحث<input value="${esc(allQ)}" oninput="allQ=this.value;allQi=0;allList()"></label><button class="g" onclick="allPick(true)">تحديد الكل</button><button class="g" onclick="allPick(false)">إلغاء التحديد</button></div><p id="bin" style="font-weight:700"></p><div class="tw" id="btb"></div></div>`;
+ <div class="row"><button class="b" onclick="allMail()">✉️ بريد للجميع مرة واحدة</button><button class="b" onclick="allSms()">📱 رسالة SMS للجميع مرة واحدة</button><button class="b" style="background:#1f8f4e" id="bwa" onclick="allWa()"></button><button class="b" id="plb" onclick="plNext()">🖥️ SMS عبر Phone Link: واحد تلو الآخر</button><button class="g" onclick="location.href='ms-phone:'">🔗 فتح Phone Link</button><button class="g" onclick="allVcf()">👤 ملف جهات اتصال (للبث في واتساب)</button><button class="g" onclick="allCopy()">📋 نسخ الأرقام</button></div></div>
+ <div class="card"><div class="row"><h3 style="margin:0;flex:1">جميع العملاء والموردين</h3><label>عرض<select onchange="allF=this.value;allQi=0;allV()">${[['','الكل'],['cust','العملاء'],['sup','الموردين']].map(([v,n])=>`<option value="${v}" ${v==allF?'selected':''}>${n}</option>`).join('')}</select></label><label>بحث<input value="${esc(allQ)}" oninput="allQ=this.value;allQi=0;plI=0;allList()"></label><button class="g" onclick="allPick(true)">تحديد الكل</button><button class="g" onclick="allPick(false)">إلغاء التحديد</button></div><p id="bin" style="font-weight:700"></p><div class="tw" id="btb"></div></div>`;
  allList()}
 function allList(){const R=allShown();
- $('#btb').innerHTML=R.length?`<table><tr><th>إرسال</th><th>الكود</th><th>الاسم</th><th>النوع</th><th>واتساب / تليفون</th><th>البريد الإلكتروني</th><th>الدولة</th></tr>${R.map(r=>`<tr><td><input type="checkbox" style="width:20px;height:20px" ${allOff.has(r.key)?'':'checked'} onchange="allOff[this.checked?'delete':'add']('${r.key}');allQi=0;allInfo()"></td><td>${esc(r.p.code||'')}</td><td>${esc(r.p.name)}</td><td>${r.type}</td><td dir="ltr">${esc(r.p.wa||r.p.phone||'')}</td><td>${esc(r.p.em||'')}</td><td>${esc(r.p.country||'')}</td></tr>`).join('')}</table>`:'<p>لا يوجد عملاء أو موردين. أضفهم من بند العملاء أو الموردين.</p>';
+ $('#btb').innerHTML=R.length?`<table><tr><th>إرسال</th><th>الكود</th><th>الاسم</th><th>النوع</th><th>واتساب / تليفون</th><th>البريد الإلكتروني</th><th>الدولة</th><th>إرسال لهذا فقط</th></tr>${R.map(r=>`<tr><td><input type="checkbox" style="width:20px;height:20px" ${allOff.has(r.key)?'':'checked'} onchange="allOff[this.checked?'delete':'add']('${r.key}');allQi=0;allInfo()"></td><td>${esc(r.p.code||'')}</td><td>${esc(r.p.name)}</td><td>${r.type}</td><td dir="ltr">${esc(r.p.wa||r.p.phone||'')}</td><td>${esc(r.p.em||'')}</td><td>${esc(r.p.country||'')}</td><td style="white-space:nowrap">${[['wa','💬 واتساب','#1f8f4e'],['sms','📱 SMS','#2d2f8f'],['mail','✉️ بريد','#b5561d']].map(([c,l,bg])=>`<button class="b" style="background:${bg};padding:4px 8px;font-size:12px;margin:1px" onclick="rowSend('${r.key}','${c}')">${l}</button>`).join('')}</td></tr>`).join('')}</table>`:'<p>لا يوجد عملاء أو موردين. أضفهم من بند العملاء أو الموردين.</p>';
  allInfo()}
 function allInfo(){const n=allUniq(allNum).length;
- $('#bin').textContent=`المحدد: ${allSel().length} — لديهم رقم: ${n} — لديهم بريد: ${allUniq(p=>(p.em||'').trim()).length}`;
+ $('#bin').textContent=`المحدد: ${allSel().length} — لديهم رقم: ${n} — لديهم بريد: ${allUniq(p=>okEm(p.em)).length}`;
  $('#bwa').textContent=allQi&&allQi<n?`💬 واتساب: التالي (${allQi+1} من ${n})`:`💬 واتساب: واحد تلو الآخر (${n})`}
-function allPick(on){allShown().forEach(r=>allOff[on?'delete':'add'](r.key));allQi=0;allList()}
+function allPick(on){allShown().forEach(r=>allOff[on?'delete':'add'](r.key));allQi=0;plI=0;allList()}
 function allWa(){const L=[],seen=new Set();allSel().forEach(r=>{const n=allNum(r.p);if(n&&!seen.has(n)){seen.add(n);L.push({n,name:r.p.name})}});
  if(!L.length)return toast('لا توجد أرقام في المحددين');if(allQi>=L.length)allQi=0;
  const x=L[allQi++];waOpen(x.n,allMsg(x.name));if(allQi>=L.length){allQi=0;toast('✅ تم فتح آخر رسالة')}allInfo()}
@@ -921,7 +929,7 @@ function allCp(t,m){const fb=()=>prompt('انسخ من هنا:',t);navigator.cli
 function allCopy(){const L=allUniq(allNum);L.length?allCp(L.map(n=>'+'+n).join(', '),`✅ تم نسخ ${L.length} رقم`):toast('لا توجد أرقام في المحددين')}
 function allSms(){const L=allUniq(allNum).map(n=>'+'+n);if(!L.length)return toast('لا توجد أرقام في المحددين');
  const b=encodeURIComponent(allMsg(''));location.href=/iPhone|iPad/.test(navigator.userAgent)?'sms:/open?addresses='+L.join(',')+'&body='+b:'sms:'+L.join(',')+'?body='+b}
-function allMail(){const L=allUniq(p=>(p.em||'').trim());if(!L.length)return toast('لا يوجد بريد إلكتروني في المحددين');
+function allMail(){const L=allUniq(p=>okEm(p.em));if(!L.length)return toast('لا يوجد بريد إلكتروني في المحددين');
  const su=encodeURIComponent('عروض وخصومات - '+db.co),b=encodeURIComponent(allMsg('').replace(/\*/g,''));let to=L.join(',');
  if(to.length+b.length>1800){allCp(to,'تم نسخ العناوين — الصقها في خانة نسخة مخفية BCC');to=''}
  if(!db.mm){db.mm=confirm('هل تستخدم Gmail على الويب؟\nموافق = Gmail\nإلغاء = برنامج البريد المثبت على الجهاز')?'g':'c';save()}
@@ -1192,7 +1200,7 @@ function prUnpay(wid){const L=db.wl.filter(w=>(!wid||w.id==wid)&&payCalc(w,prM).
 const prCols=['الكود','الموظف','المرتب الشهري','المرتب اليومي','أيام العمل','غياب (أيام)','المرتب الأساسي','العمولة','إضافات أخرى','نوع الإضافة','إجمالي قبل الاستقطاع','ضريبة الدخل','التأمين','جزاءات','غياب بدون إذن','خصم التليفون','خصومات أخرى','سلفة / عهدة','إجمالي الاستقطاعات','رد سلفة / عهدة','صافي المرتب'];
 const prRows=()=>[prCols,...db.wl.map(w=>{const c=payCalc(w,prM);return[w.code||'',w.name,w.ct=='daily'?0:w.sal,c.daily,c.days,c.absD,c.base,c.comm,c.ex,c.et||'',c.gross,c.tax,c.ins,c.pen,c.absV,c.ph,c.ot,c.adv,c.ded,c.ret,c.net]})];
 function prPrint(){const pm=prMeta(prM),R=prRows(),T=R[0].map((_,i)=>i<4||i==5||i==9?'':R.slice(1).reduce((s,r)=>s+(+r[i]||0),0));
- doPrint(`<style>@page{size:landscape}#print table{font-size:9px}#print th,#print td{padding:2px 3px}</style><div class="ph"><h2 style="margin:0">${esc(db.co)}</h2><div><h3 style="margin:0">كشف رواتب شهر ${prM}</h3>ضريبة الدخل ${pm.tax}% — التأمين ${pm.ins}%<br>${today()}</div></div><table>${R.map((r,i)=>'<tr>'+r.map(c=>(i?'<td>':'<th>')+(typeof c=='number'?f(c):esc(c))+(i?'</td>':'</th>')).join('')+'</tr>').join('')}<tr>${T.map((c,i)=>'<th>'+(i==1?'الإجمالي':c===''?'':f(c))+'</th>').join('')}</tr></table><div class="sign"><span>المحاسب: ..........</span><span>المدير المالي: ..........</span><span>الختم</span></div>`)}
+ doPrint(`<style>@page{size:landscape}#print table{font-size:8px}#print th,#print td{padding:2px 1px}</style><div class="ph"><h2 style="margin:0">${esc(db.co)}</h2><div><h3 style="margin:0">كشف رواتب شهر ${prM}</h3>ضريبة الدخل ${pm.tax}% — التأمين ${pm.ins}%<br>${today()}</div></div><table>${R.map((r,i)=>'<tr>'+r.map(c=>(i?'<td>':'<th>')+(typeof c=='number'?f(c):esc(c))+(i?'</td>':'</th>')).join('')+'</tr>').join('')}<tr>${T.map((c,i)=>'<th>'+(i==1?'الإجمالي':c===''?'':f(c))+'</th>').join('')}</tr></table><div class="sign"><span>المحاسب: ..........</span><span>المدير المالي: ..........</span><span>الختم</span></div>`)}
 function prSlip(wid){const w=db.wl.find(x=>x.id==wid),c=payCalc(w,prM),L=[['المرتب الأساسي ('+c.days+' يوم × '+f(c.daily)+')',c.base],['العمولة المستحقة',c.comm],['إضافات أخرى'+(c.et?' ('+c.et+')':''),c.ex],['إجمالي المرتب قبل الاستقطاع',c.gross]],D=[['ضريبة الدخل ('+f(c.tp)+'%)',c.tax],['التأمين ('+f(c.ip)+'%)',c.ins],['جزاءات',c.pen],['غياب بدون إذن ('+c.absD+' يوم)',c.absV],['خصم تليفون الشركة',c.ph],['خصومات أخرى',c.ot],['سلفة / عهدة',c.adv],['إجمالي الاستقطاعات',c.ded]];
  doPrint(`<div class="ph"><h2 style="margin:0">${esc(db.co)}</h2><div><h3 style="margin:0">كشف راتب شهر ${prM}</h3>${esc(nmc(w))} — ${esc(w.job||'')}<br>${today()}</div></div><table><tr><th colspan="2">المستحقات</th></tr>${L.map(r=>`<tr><td>${r[0]}</td><td>${f(r[1])}</td></tr>`).join('')}<tr><th colspan="2">الاستقطاعات</th></tr>${D.map(r=>`<tr><td>${r[0]}</td><td>${f(r[1])}</td></tr>`).join('')}<tr><td>رد سلفة / عهدة (إضافة)</td><td>${f(c.ret)}</td></tr><tr><th>صافي المرتب</th><th>${f(c.net)}</th></tr></table><div class="sign"><span>توقيع الموظف: ..........</span><span>توقيع المحاسب: ..........</span></div>`)}
 function prMsg(w){const c=payCalc(w,prM);return`*${db.co}*\nكشف راتب شهر ${prM}\nالسيد/ ${w.name}\n\nإجمالي المرتب قبل الاستقطاع: ${f(c.gross)}\nضريبة الدخل: ${f(c.tax)}\nالتأمين: ${f(c.ins)}\nجزاءات: ${f(c.pen)}\nغياب بدون إذن: ${f(c.absV)}\nخصم التليفون: ${f(c.ph)}\nخصومات أخرى: ${f(c.ot)}\nسلفة / عهدة: ${f(c.adv)}\nإجمالي الاستقطاعات: ${f(c.ded)}\nرد سلفة / عهدة: ${f(c.ret)}\n\n*صافي المرتب: ${f(c.net)}*`}
@@ -1332,9 +1340,9 @@ function frExp(k){const F=frCur();if(!F||F.file)return;const h=frHtml(),w=frW(),
  if(k=='print')return doPrint(`<div class="ph"><h2 style="margin:0">${esc(db.co)}</h2><div>${today()}</div></div>${h}`);
  if(k=='pdf')return asPDF(nm,()=>doPrint(`<div class="ph"><h2 style="margin:0">${esc(db.co)}</h2><div>${today()}</div></div>${h}`));
  if(k=='doc')return wordDoc(nm,`<h3>${esc(db.co)}</h3>${h}`);
- if(k=='xls')return dl(nm+'.xls','<html dir="rtl" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8"></head><body>'+h+FH+'</body></html>','application/vnd.ms-excel');
- if(k=='txt')return dl(nm+'.txt','﻿'+db.co+'\n\n'+frTxt(h)+'\n\n'+FLINE,'text/plain;charset=utf-8');
- if(k=='html')return dl(nm+'.html','<html dir="rtl"><head><meta charset="utf-8"><title>'+esc(F.name)+'</title></head><body style="font-family:Arial">'+h+FH+'</body></html>','text/html')}
+ if(k=='xls')return dl(nm+'.xls','<html dir="rtl" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8"></head><body>'+h+FT_HTML+'</body></html>','application/vnd.ms-excel');
+ if(k=='txt')return dl(nm+'.txt','﻿'+db.co+'\n\n'+frTxt(h)+'\n\n'+FT_TXT,'text/plain;charset=utf-8');
+ if(k=='html')return dl(nm+'.html','<html dir="rtl"><head><meta charset="utf-8"><title>'+esc(F.name)+'</title></head><body style="font-family:Arial">'+h+FT_HTML+'</body></html>','text/html')}
 function frMsg(w){const F=frCur();if(F.file)return `*${db.co}*\n${F.name}\n\nمرفق نموذج: ${F.file.n}`;frSave(true);return `*${db.co}*\n${F.name}\n\n`+frTxt(FRF(F.body||'',w))}
 function frGo(w,k){const F=frCur();if(!F)return false;k=k||w.sm||'wa';const t=frMsg(w);
  if(k=='em'){const e=(w.em||'').trim();if(!e){toast('لا يوجد بريد إلكتروني للموظف '+w.name);return false}const su=encodeURIComponent(F.name+' - '+db.co),b=encodeURIComponent(t.replace(/\*/g,''));
@@ -1346,7 +1354,7 @@ function frGo(w,k){const F=frCur();if(!F)return false;k=k||w.sm||'wa';const t=fr
 function frSend(k){const w=frW();if(!w)return toast('اختر الموظف المستلم أولاً');if(!frCur())return;frGo(w,k)}
 function frBulk(){const F=frCur();if(!F)return;if(frQ>=db.wl.length)frQ=0;const w=db.wl[frQ++];if(!w)return toast('لا يوجد موظفون');const ok=frGo(w,'');toast((ok?'تم فتح: ':'تم تخطي: ')+w.name+' ('+frQ+' من '+db.wl.length+')'+(frQ>=db.wl.length?' — آخر موظف':''));$('#fr_bulk').textContent='📣 التالي ('+(frQ>=db.wl.length?1:frQ+1)+' من '+db.wl.length+')';if(frQ>=db.wl.length)frQ=0}
 async function frShare(){const F=frCur();if(!F)return;let blob,name;
- if(F.file){blob=await (await fetch(F.file.src)).blob();name=F.file.n}else{const w=frW();name=F.name+(w?'_'+w.name:'')+'.doc';blob=new Blob(['<html dir="rtl"><head><meta charset="utf-8"></head><body>'+frHtml()+FH+'</body></html>'],{type:'application/msword'})}
+ if(F.file){blob=await (await fetch(F.file.src)).blob();name=F.file.n}else{const w=frW();name=F.name+(w?'_'+w.name:'')+'.doc';blob=new Blob(['<html dir="rtl"><head><meta charset="utf-8"></head><body>'+frHtml()+FT_HTML+'</body></html>'],{type:'application/msword'})}
  const file=new File([blob],name,{type:blob.type});
  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:F.name});return}catch(e){if(e.name=='AbortError')return}}
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();toast('الجهاز لا يدعم المشاركة المباشرة — تم تنزيل الملف، أرفقه في واتساب أو البريد')}
@@ -2072,7 +2080,7 @@ function sim(){const a=document.querySelector('#app>.card');if(!a||!document.que
   e.innerHTML=`<label>📶 رقم الشريحة المُرسِلة<input dir="ltr" value="${esc(sender())}" onchange="cmpSender(this.value)"></label><p style="font-size:12px;color:var(--mut)">للتسجيل في العدادات فقط. اختر هذه الشريحة بنفسك في تطبيق الرسائل أو واتساب قبل الإرسال.</p>`}
 const list=()=>db.camp||(db.camp=[]);
 const emps=()=>wmSel().map(w=>({key:'wl:'+w.id,name:w.name,type:'موظف',num:wmNum(w),em:(w.em||'').trim()}));
-const custs=()=>allSel().map(r=>({key:r.key,name:r.p.name,type:r.type,num:allNum(r.p),em:(r.p.em||'').trim()}));
+const custs=()=>allSel().map(r=>({key:r.key,name:r.p.name,type:r.type,num:allNum(r.p),em:okEm(r.p.em)}));
 /* حملة واحدة لكل نص رسالة في نفس اليوم */
 function camp(aud,text,title,people){
   let c=list().find(x=>x.aud==aud&&x.text==text&&x.d==today());
@@ -2098,6 +2106,7 @@ hook('wmMail',()=>bulk('emp',emps(),(db.wmsg||'').trim(),'mail'));
 hook('allWa',()=>one('cs',custs(),(db.bmsg||'').trim(),allQi));
 hook('allSms',()=>bulk('cs',custs(),(db.bmsg||'').trim(),'sms'));
 hook('allMail',()=>bulk('cs',custs(),(db.bmsg||'').trim(),'mail'));
+window.rowMark=(r,ch)=>{const p=r.p,c=camp('cs',(db.bmsg||'').trim(),'',[{key:r.key,name:p.name,type:r.type,num:allNum(p),em:okEm(p.em)}]);mark(c,x=>x.key==r.key,ch);save();draw()};
 /* الإرسال المتتابع لنماذج الشركة */
 const go0=window.frGo,bulk0=window.frBulk;let inBulk=false;
 window.frGo=function(w,k){const ok=go0(w,k);if(inBulk){const F=frCur(),ch=k||w.sm||'wa';
@@ -2120,7 +2129,7 @@ window.cmpAll=(id,v)=>{const c=find(id),L=c.r.filter(x=>x.s=='sent'||(v=='read'&
   if(!confirm('تغيير حالة '+L.length+' إلى «'+ST[v]+'»؟'))return;L.forEach(x=>x.s=v);after()};
 window.cmpDel=id=>{if(!confirm('حذف عدادات هذه الرسالة؟'))return;db.camp=list().filter(c=>c.id!=id);after()};
 window.cmpCsv=id=>{const c=find(id),q=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};
-  dl('عداد_الرسائل_'+c.d+'.csv','\ufeff'+[['الاسم','النوع','الرقم','البريد','الوسيلة','الحالة','الشريحة المرسلة'],...c.r.map(x=>[x.name,x.type,x.num,x.em,CH[x.ch]||x.ch,ST[x.s],x.from||''])].map(r=>r.map(q).join(',')).join('\r\n')+'\r\n\r\n'+q(FLINE),'text/csv;charset=utf-8')};
+  dl('عداد_الرسائل_'+c.d+'.csv','\ufeff'+[['الاسم','النوع','الرقم','البريد','الوسيلة','الحالة','الشريحة المرسلة'],...c.r.map(x=>[x.name,x.type,x.num,x.em,CH[x.ch]||x.ch,ST[x.s],x.from||''])].map(r=>r.map(q).join(',')).join('\r\n')+'\r\n\r\n'+q(FT_TXT),'text/csv;charset=utf-8')};
 
 const counts=c=>{const n=s=>c.r.filter(x=>s.includes(x.s)).length;
   return{all:c.r.length,out:n(['sent','got','read','fail']),got:n(['got','read']),read:n(['read']),wait:n(['sent']),no:n(['fail','none',''])}};
@@ -2143,5 +2152,21 @@ function draw(){sim();if(document.getElementById('bm'))put('cs');if(document.get
 ['allV','wmV'].forEach(n=>{const o=window[n];window[n]=function(...a){const r=o.apply(this,a);draw();return r}});
 })();
 </script>
+<style>
+.qft{position:absolute;bottom:4mm;left:50%;transform:translateX(-50%);z-index:2;white-space:nowrap;background:rgba(255,255,255,.94);border-radius:999px;padding:1mm 5mm;font-size:10pt;color:#000}
+.qft a{color:#0b4aa2}
+@media print{
+ html,body{margin:0!important;padding:0!important;min-height:0!important;height:auto!important;background:#fff!important}
+ body>*:not(#print){display:none!important}
+ #print:has(.qpg){padding:0!important}
+ #print .qwrap{margin:0!important}
+ #print .qpg{margin:0 auto!important}
+ #print .qpg:last-child{break-after:auto!important;page-break-after:auto!important}
+ #print table.pw{table-layout:fixed;width:100%;border-collapse:collapse;border:0}
+ #print table.pw>*>tr>td{border:0!important;padding:0;background:none}
+ #print .ftsp{height:12mm}
+ #print .aft.fx{position:fixed;bottom:0;left:0;right:0;margin:0}
+}
+</style>
 </body>
 </html>
