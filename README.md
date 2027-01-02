@@ -1,2 +1,0 @@
-# AHAEgypt
-AHA
